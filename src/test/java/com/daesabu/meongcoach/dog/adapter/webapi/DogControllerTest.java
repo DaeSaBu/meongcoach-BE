@@ -39,9 +39,11 @@ import com.daesabu.meongcoach.dog.domain.shared.Personality;
 import com.daesabu.meongcoach.dog.domain.shared.RegisteredBreed;
 import com.daesabu.meongcoach.media.application.provided.dto.MediaUploadUrlResult;
 import com.daesabu.meongcoach.media.domain.exception.UnsupportedImageTypeException;
+import com.daesabu.meongcoach.shared.config.ValidationConfig;
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restdocs.test.autoconfigure.AutoConfigureRestDocs;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -56,10 +59,12 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(DogController.class)
+@Import(ValidationConfig.class)
 @AutoConfigureRestDocs
 class DogControllerTest {
 
 	private static final Principal CURRENT_USER = () -> "42";
+	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
 	private static final String IMAGE_URL = "https://images.test.meongcoach.com/images/dog-profile/42/a.jpg";
 	private static final String EXPECTATION = "보호자와 즐겁게 교육받고 싶어요.";
@@ -143,7 +148,7 @@ class DogControllerTest {
 										"필수 입력. 견종 코드(온보딩 메타데이터 breeds의 code). 목록에 없는 견종은 견종 이름을 직접 입력(최대 30자)"),
 								fieldWithPath("sex").description("필수 입력. 성별(MALE, FEMALE)"),
 								fieldWithPath("birthDate").optional()
-										.description("생년월일(yyyy-MM-dd, 과거 날짜). 나이 미상이면 생략하거나 null"),
+										.description("생년월일(yyyy-MM-dd, 한국 시간 기준 오늘까지). 나이 미상이면 생략하거나 null"),
 								fieldWithPath("weightKg").description("필수 입력. 몸무게(kg, 양수)"),
 								fieldWithPath("personalities").optional()
 										.description("성격 코드 목록(온보딩 메타데이터 personalities의 code). 생략하거나 null이면 빈 목록으로 저장"),
@@ -286,6 +291,34 @@ class DogControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
 				.andExpect(jsonPath("$.errors[0].field").value("breed"));
+
+		then(dogRegister).shouldHaveNoInteractions();
+	}
+
+	@Test
+	void 생년월일이_오늘이면_등록할_수_있다() throws Exception {
+		String today = LocalDate.now(SEOUL).toString();
+		given(dogRegister.register(eq(42L), any(DogRegisterRequest.class))).willReturn(10L);
+		given(dogProfileFinder.findDog(42L, 10L)).willReturn(selectedDog(10L));
+
+		mockMvc.perform(post("/api/dogs")
+						.principal(CURRENT_USER)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(REGISTER_BODY.replace("2024-03-01", today)))
+				.andExpect(status().isCreated());
+	}
+
+	@Test
+	void 생년월일이_내일이면_등록은_검증에_실패한다() throws Exception {
+		String tomorrow = LocalDate.now(SEOUL).plusDays(1).toString();
+
+		mockMvc.perform(post("/api/dogs")
+						.principal(CURRENT_USER)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(REGISTER_BODY.replace("2024-03-01", tomorrow)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+				.andExpect(jsonPath("$.errors[0].field").value("birthDate"));
 
 		then(dogRegister).shouldHaveNoInteractions();
 	}
@@ -672,7 +705,7 @@ class DogControllerTest {
 										"필수 입력. 견종 코드(온보딩 메타데이터 breeds의 code). 목록에 없는 견종은 견종 이름을 직접 입력(최대 30자)"),
 								fieldWithPath("sex").description("필수 입력. 성별(MALE, FEMALE)"),
 								fieldWithPath("birthDate").optional()
-										.description("생년월일(yyyy-MM-dd, 과거 날짜). 나이 미상이면 생략하거나 null"),
+										.description("생년월일(yyyy-MM-dd, 한국 시간 기준 오늘까지). 나이 미상이면 생략하거나 null"),
 								fieldWithPath("weightKg").description("필수 입력. 몸무게(kg, 양수)"),
 								fieldWithPath("personalities").optional()
 										.description("성격 코드 목록(온보딩 메타데이터 personalities의 code). 생략하거나 null이면 빈 목록으로 저장"),
@@ -809,6 +842,33 @@ class DogControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
 				.andExpect(jsonPath("$.errors[0].field").value("name"));
+
+		then(dogRegister).shouldHaveNoInteractions();
+	}
+
+	@Test
+	void 생년월일이_오늘이면_수정할_수_있다() throws Exception {
+		String today = LocalDate.now(SEOUL).toString();
+		given(dogRegister.update(eq(42L), eq(10L), any(DogProfileUpdateRequest.class))).willReturn(updatedDog(10L));
+
+		mockMvc.perform(put("/api/dogs/{dogId}", 10L)
+						.principal(CURRENT_USER)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(UPDATE_BODY.replace("2023-01-15", today)))
+				.andExpect(status().isOk());
+	}
+
+	@Test
+	void 생년월일이_내일이면_수정은_검증에_실패한다() throws Exception {
+		String tomorrow = LocalDate.now(SEOUL).plusDays(1).toString();
+
+		mockMvc.perform(put("/api/dogs/{dogId}", 10L)
+						.principal(CURRENT_USER)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(UPDATE_BODY.replace("2023-01-15", tomorrow)))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("BAD_REQUEST"))
+				.andExpect(jsonPath("$.errors[0].field").value("birthDate"));
 
 		then(dogRegister).shouldHaveNoInteractions();
 	}

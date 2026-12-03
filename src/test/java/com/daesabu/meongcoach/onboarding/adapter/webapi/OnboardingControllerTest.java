@@ -19,7 +19,10 @@ import com.daesabu.meongcoach.onboarding.application.provided.OnboardingImageUpl
 import com.daesabu.meongcoach.onboarding.application.provided.OnboardingMetadataFinder;
 import com.daesabu.meongcoach.onboarding.application.provided.OnboardingMetadataResult;
 import com.daesabu.meongcoach.onboarding.application.provided.dto.OnboardingCompleteRequest;
+import com.daesabu.meongcoach.shared.config.ValidationConfig;
 import com.daesabu.meongcoach.user.domain.exception.AlreadyOnboardedException;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,11 +36,12 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(OnboardingController.class)
-@Import(OnboardingControllerTest.StubConfig.class)
+@Import({OnboardingControllerTest.StubConfig.class, ValidationConfig.class})
 @AutoConfigureRestDocs
 class OnboardingControllerTest {
 
 	private static final long ONBOARDED_USER_ID = 99L;
+	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
 	private static final String UPLOAD_URL =
 			"https://test-account.r2.cloudflarestorage.com/test-bucket/images/dog-profile/1/uuid.jpg"
@@ -135,7 +139,7 @@ class OnboardingControllerTest {
 												+ "목록에 없는 견종은 견종 이름을 직접 입력. 최대 30자"),
 								fieldWithPath("dogs[].sex").description("강아지 성별. `MALE` 또는 `FEMALE`"),
 								fieldWithPath("dogs[].birthDate")
-										.description("강아지 생년월일. 과거 날짜, 필수 입력"),
+										.description("강아지 생년월일. 한국 시간 기준 오늘까지, 필수 입력"),
 								fieldWithPath("dogs[].personalities").description("강아지 성격 코드 목록. 선택 입력").optional(),
 								fieldWithPath("dogs[].profileImageUrl").description(
 										"강아지 프로필 이미지 공개 URL. 이미지 업로드 URL 발급 API의 "
@@ -257,8 +261,20 @@ class OnboardingControllerTest {
 	}
 
 	@Test
-	void 강아지_생년월일이_과거가_아니면_검증에_실패한다() throws Exception {
-		String request = COMPLETE_REQUEST.replace("2024-03-01", "2999-01-01");
+	void 강아지_생년월일이_오늘이면_온보딩을_완료할_수_있다() throws Exception {
+		String today = LocalDate.now(SEOUL).toString();
+
+		mockMvc.perform(post("/api/onboarding")
+						.principal(() -> "1")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(COMPLETE_REQUEST.replace("2024-03-01", today)))
+				.andExpect(status().isCreated());
+	}
+
+	@Test
+	void 강아지_생년월일이_내일이면_검증에_실패한다() throws Exception {
+		String tomorrow = LocalDate.now(SEOUL).plusDays(1).toString();
+		String request = COMPLETE_REQUEST.replace("2024-03-01", tomorrow);
 
 		assertValidationFails(request, "dogs[0].birthDate");
 	}
