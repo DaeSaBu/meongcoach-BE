@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,7 +18,7 @@ public record OnboardingCompleteRequest(
 			@NotBlank @Size(max = 12) String name,
 			@NotBlank @Size(max = 30) String breed,
 			@NotBlank String sex,
-			@NotNull @Past LocalDate birthDate,
+			@NotNull @PastOrPresent LocalDate birthDate,
 			Set<String> personalities,
 			@Size(max = 512) String profileImageUrl) {
 
