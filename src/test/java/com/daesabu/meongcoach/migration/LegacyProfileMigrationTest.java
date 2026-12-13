@@ -14,7 +14,7 @@ class LegacyProfileMigrationTest {
 	@Test
 	void 운영_스키마의_기존_프로필과_온보딩_미완료_회원을_보존한다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///legacy_profile_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///legacy_profile_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("16").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("""

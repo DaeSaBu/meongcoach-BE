@@ -72,7 +72,7 @@ class GraduationSubmissionMigrationTest {
 	@Test
 	void 제출을_선택된_강아지로_옮기고_강아지마다_따로_제출할_수_있게_한다() {
 		var source = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///graduation_dog_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///graduation_dog_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(source).target("65").load().migrate();
 		var jdbc = new JdbcTemplate(source);
 		jdbc.update("""
@@ -110,7 +110,7 @@ class GraduationSubmissionMigrationTest {
 	}
 
 	private DriverManagerDataSource source(String name) {
-		var source = new DriverManagerDataSource("jdbc:tc:postgresql:18.3:///" + name + "?TC_DAEMON=true", "test",
+		var source = new DriverManagerDataSource("jdbc:tc:postgresql:17.12:///" + name + "?TC_DAEMON=true", "test",
 				"test");
 		Flyway.configure().dataSource(source).target("20").load().migrate();
 		return source;
