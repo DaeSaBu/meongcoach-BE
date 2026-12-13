@@ -13,7 +13,7 @@ class AiTrialFreeCountMigrationTest {
 	@Test
 	void 기본_부여_횟수를_3회로_줄이고_추가_부여분은_보존하며_사용_횟수는_기본_부여분부터_쓴_것으로_맞춘다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///ai_trial_free_count_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///ai_trial_free_count_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("71").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("""

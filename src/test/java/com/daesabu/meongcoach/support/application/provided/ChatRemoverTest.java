@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @TestPropertySource(properties = {
-		"spring.datasource.url=jdbc:tc:postgresql:18.3:///meongcoach_schema_check",
+		"spring.datasource.url=jdbc:tc:postgresql:17.12:///meongcoach_schema_check",
 		"spring.flyway.enabled=true",
 		"spring.jpa.hibernate.ddl-auto=validate"
 })

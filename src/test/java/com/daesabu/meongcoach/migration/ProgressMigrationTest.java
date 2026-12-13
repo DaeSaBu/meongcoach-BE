@@ -13,7 +13,7 @@ class ProgressMigrationTest {
 	@Test
 	void 삭제된_레슨의_진행이_있어도_기존_선택과_레슨_진행을_보존한다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///progress_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///progress_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("22").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("""
@@ -71,7 +71,7 @@ class ProgressMigrationTest {
 	@Test
 	void 진행과_선택을_선택된_강아지로_옮기고_강아지가_없는_사용자의_기록은_지운다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///progress_dog_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///progress_dog_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("64").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("""
@@ -113,7 +113,7 @@ class ProgressMigrationTest {
 	@Test
 	void 같은_사용자의_강아지마다_진행과_선택을_따로_저장할_수_있게_유니크_제약을_바꾼다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///progress_dog_constraint_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///progress_dog_constraint_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("65").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 

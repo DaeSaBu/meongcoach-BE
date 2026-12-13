@@ -104,7 +104,7 @@ class AiReportSplitMigrationTest {
 	}
 
 	private static DriverManagerDataSource dataSource(String databaseName) {
-		return new DriverManagerDataSource("jdbc:tc:postgresql:18.3:///" + databaseName + "?TC_DAEMON=true", "test", "test");
+		return new DriverManagerDataSource("jdbc:tc:postgresql:17.12:///" + databaseName + "?TC_DAEMON=true", "test", "test");
 	}
 
 	private static void migrate(DriverManagerDataSource dataSource, String target) {

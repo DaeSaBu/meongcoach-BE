@@ -11,7 +11,7 @@ class GraduationRetakeMigrationTest {
 
 	@Test
 	void 기존_수료에_빈_JSON_안내를_추가하고_별도_테이블을_만들지_않는다() {
-		var dataSource = new DriverManagerDataSource("jdbc:tc:postgresql:18.3:///graduation_retake_migration?TC_DAEMON=true", "test", "test");
+		var dataSource = new DriverManagerDataSource("jdbc:tc:postgresql:17.12:///graduation_retake_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("19").load().migrate();
 		var jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("insert into topic_graduations (id, user_id, topic_id, status, attempt_no, video_object_key, "

@@ -13,7 +13,7 @@ class AiAnalysisDogMigrationTest {
 	@Test
 	void 분석_건을_선택된_강아지로_옮기고_강아지가_없는_사용자의_분석_건과_리포트는_지운다() {
 		DriverManagerDataSource dataSource = new DriverManagerDataSource(
-				"jdbc:tc:postgresql:18.3:///ai_analysis_dog_migration?TC_DAEMON=true", "test", "test");
+				"jdbc:tc:postgresql:17.12:///ai_analysis_dog_migration?TC_DAEMON=true", "test", "test");
 		Flyway.configure().dataSource(dataSource).target("66").load().migrate();
 		JdbcTemplate jdbc = new JdbcTemplate(dataSource);
 		jdbc.update("""

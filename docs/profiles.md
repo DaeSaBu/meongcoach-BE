@@ -10,7 +10,7 @@
 | `local` | dev PostgreSQL (bastion 터널) | `validate` | 로컬 실행. dev DB에 접속하며 스키마를 변경하지 않음. Pub/Sub 구독은 끄고 Slack 알림은 로그로만 남김 | `.env.example`의 모든 키 (`DB_*` 외에는 더미 값으로도 기동) |
 | `dev` | PostgreSQL | `validate` | 개발 서버 | `JWT_SECRET`, `KAKAO_NATIVE_APP_KEY`, `KAKAO_REST_API_KEY`, `APPLE_BUNDLE_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `R2_*`, `GCP_PROJECT_ID`, `GCP_SERVICE_ACCOUNT_KEY`, `GCS_BUCKET`, `AI_VIDEO_SUBSCRIPTION`, `GEMINI_API_KEY`, `GEMINI_MODEL`(선택), `REVENUECAT_API_KEY`, `REVENUECAT_PROJECT_ID`, `REVENUECAT_CURRENCY_CODE`(선택), `ALERT_SLACK_GRADUATION_WEBHOOK_URL`, `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `SENTRY_DSN`(선택), `APP_MINIMUM_VERSION_IOS`·`APP_MINIMUM_VERSION_ANDROID`(선택) |
 | `prod` | PostgreSQL | `validate` | 운영 | `JWT_SECRET`, `KAKAO_NATIVE_APP_KEY`, `KAKAO_REST_API_KEY`, `APPLE_BUNDLE_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`, `R2_*`, `GCP_PROJECT_ID`, `GCP_SERVICE_ACCOUNT_KEY`, `GCS_BUCKET`, `AI_VIDEO_SUBSCRIPTION`, `GEMINI_API_KEY`, `GEMINI_MODEL`(선택), `REVENUECAT_API_KEY`, `REVENUECAT_PROJECT_ID`, `REVENUECAT_CURRENCY_CODE`(선택), `ALERT_SLACK_GRADUATION_WEBHOOK_URL`, `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `SENTRY_DSN`(선택), `APP_MINIMUM_VERSION_IOS`·`APP_MINIMUM_VERSION_ANDROID`(선택) |
-| `test` | PostgreSQL 18.3 (Testcontainers) | `create-drop` | 테스트. `build.gradle.kts`가 강제 활성화 | 없음 (더미 값 내장, Docker 데몬 필요) |
+| `test` | PostgreSQL 17.12 (Testcontainers) | `create-drop` | 테스트. `build.gradle.kts`가 강제 활성화 | 없음 (더미 값 내장, Docker 데몬 필요) |
 
 - `DB_HOST`와 `DB_NAME`으로 `jdbc:postgresql://{host}:5432/{database}` URL을 구성합니다.
 - DB 접속 환경 변수에는 기본값이 없습니다. `SENTRY_DSN`만 예외로, 없으면 Sentry SDK가 꺼진 채 기동합니다 ([error-handling.md](error-handling.md) "Sentry 전송").
@@ -29,7 +29,7 @@
 - **배포**: 환경별 Terraform task definition이 `SPRING_PROFILES_ACTIVE=dev` 또는 `prod`를 고정합니다. CD는 이 값과 DB 설정을 보존하고 GitHub Secrets의 애플리케이션 설정과 이미지를 반영합니다.
 - **테스트**: `build.gradle.kts`의 `tasks.withType<Test>`가 `spring.profiles.active=test`를
   강제하므로 별도 설정이 필요 없습니다. DB는 `application-test.yml`의 `jdbc:tc:` URL을 Testcontainers JDBC
-  드라이버가 해석해 배포 환경과 같은 PostgreSQL 18.3 컨테이너를 띄우므로 Docker 데몬이 실행 중이어야 합니다.
+  드라이버가 해석해 dev 배포 환경(Supabase)과 같은 PostgreSQL 17.12 컨테이너를 띄우므로 Docker 데몬이 실행 중이어야 합니다.
   테스트 JVM 하나가 컨테이너 하나를 공유하고 JVM이 끝나면 정리됩니다. `bootJar`도 API 스펙 생성을 위해 `test`를
   거치므로 jar 빌드에도 Docker가 필요합니다. 그래서 이미지 빌드(Dockerfile) 안에서는 jar를 만들지 않고, CI가 만든
   jar를 CD가 artifact로 내려받아 복사만 합니다.
