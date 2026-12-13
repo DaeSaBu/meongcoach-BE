@@ -4,6 +4,15 @@ spring:
   profiles:
     # 프로파일 미지정 시 로컬 실행용 local로 기동한다
     default: local
+  datasource:
+    hikari:
+      # Aurora는 열린 커넥션이 하나도 없어야 유휴 시 멈춘다. 기본값은 커넥션 10개를 계속 유지하므로
+      # 요청이 없으면 1분 뒤 풀을 0개까지 비운다. local도 dev DB에 붙으므로 프로파일 공통으로 둔다
+      minimum-idle: 0
+      idle-timeout: 60000
+      # 멈춘 Aurora가 다시 켜지는 동안 첫 요청이 기다리는 한도. 기본 30초는 재개 시간에 빠듯하고,
+      # ALB가 60초에 연결을 끊으므로 그보다 짧게 둔다
+      connection-timeout: 45000
   jpa:
     properties:
       hibernate:
