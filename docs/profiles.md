@@ -13,6 +13,10 @@
 | `test` | PostgreSQL 18.3 (Testcontainers) | `create-drop` | 테스트. `build.gradle.kts`가 강제 활성화 | 없음 (더미 값 내장, Docker 데몬 필요) |
 
 - `DB_HOST`와 `DB_NAME`으로 `jdbc:postgresql://{host}:5432/{database}` URL을 구성합니다.
+- 커넥션 풀(HikariCP)은 `application.yml`에서 모든 프로파일에 같은 값을 씁니다. 요청이 없으면 1분 뒤 커넥션을 0개까지 닫고(`minimum-idle: 0`, `idle-timeout: 60000`),
+  요청이 오면 최대 10개까지 다시 엽니다. dev·prod가 함께 쓰는 Aurora는 열린 커넥션이 없어야 유휴 시 멈추기 때문입니다.
+  멈춘 Aurora는 첫 요청이 올 때 다시 켜지며, 그 요청은 커넥션을 최대 45초 기다립니다(`connection-timeout: 45000`).
+  이 값은 ALB가 응답 없는 연결을 끊는 60초보다 짧아야 합니다. local 실행이나 DB 클라이언트를 붙여 둔 동안에는 Aurora가 멈추지 않습니다.
 - DB 접속 환경 변수에는 기본값이 없습니다. `SENTRY_DSN`만 예외로, 없으면 Sentry SDK가 꺼진 채 기동합니다 ([error-handling.md](error-handling.md) "Sentry 전송").
 - `APP_MINIMUM_VERSION_IOS`·`APP_MINIMUM_VERSION_ANDROID`는 플랫폼별 최소 지원 앱 버전이며, 없으면 `application.yml`의 기본값을 씁니다 ([security.md](security.md) "필터 체인 구성").
   배포 값은 다른 애플리케이션 설정과 같이 GitHub Secrets(`DEV_APP_MINIMUM_VERSION_IOS`·`DEV_APP_MINIMUM_VERSION_ANDROID`, `PROD_`도 같은 이름)에 둡니다.
