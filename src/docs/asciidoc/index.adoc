@@ -1517,9 +1517,29 @@ operation::support/chat-media-error[snippets='http-response,response-fields']
 == 산책 (Walk)
 
 산책 탭의 산책 친구 프로필, 친구 찾기, 1:1 산책 채팅 API입니다. 모두 로그인이 필요합니다.
-서버는 좌표를 받지 않습니다. 앱이 기기에서 현재 위치를 주소로 바꾼 뒤 시도·시군구·동 이름만 보냅니다.
-같은 시도·시군구의 프로필만 친구 후보이며, 내가 차단했거나 나를 차단한 회원은 목록과 상세에 나오지 않습니다.
+동네는 현재 위치로 인증합니다. 서버는 좌표를 받지 않고, 앱이 기기에서 역지오코딩한 시도·시군구·동 이름만 받습니다.
+같은 시도·시군구에서 인증한 프로필만 친구 후보이며, 인증이 만료된 프로필과 내가 차단했거나 나를 차단한 회원은 목록과 상세에 나오지 않습니다.
 동작 원리는 저장소의 `docs/walk.md`를 봅니다.
+
+=== 동네 인증
+
+link:{swagger-ui}#/Walk/walk-neighborhood-verify[▶ Swagger에서 Try it out,window=swagger]
+
+현재 위치의 동네로 인증합니다. 인증 시각은 서버 시각이고 30일 동안 유효합니다.
+같은 시도·시군구·동에서 다시 인증하면 `verifiedCount`가 1 늘고, 다른 동네에서 인증하면 동네가 바뀌고 1로 돌아갑니다.
+동네 이름이 비었거나 30자를 넘으면 400입니다.
+
+operation::walk/neighborhood-verify[snippets='http-request,request-fields,http-response,response-fields']
+
+=== 내 동네 인증 조회
+
+link:{swagger-ui}#/Walk/walk-neighborhood-me[▶ Swagger에서 Try it out,window=swagger]
+
+만료된 인증도 `expired=true`로 돌려줍니다. 앱은 이때 "동네 인증이 만료됐어요 · 다시 인증하기"를 보여 줍니다. 인증한 적이 없으면 404(`WALK_NEIGHBORHOOD_NOT_FOUND`)입니다.
+
+operation::walk/neighborhood-me[snippets='http-request,http-response,response-fields']
+
+operation::walk/neighborhood-me-error[snippets='http-response,response-fields']
 
 === 내 산책 친구 프로필 조회
 
@@ -1535,7 +1555,7 @@ operation::walk/profile-me-error[snippets='http-response,response-fields']
 
 link:{swagger-ui}#/Walk/walk-profile-register[▶ Swagger에서 Try it out,window=swagger]
 
-회원의 선택된 강아지로 프로필을 만들고, 이미 있으면 선택된 강아지와 답변으로 수정합니다.
+회원의 선택된 강아지와 인증한 동네로 프로필을 만들고, 이미 있으면 선택된 강아지와 답변으로 수정합니다. 요청에 동네는 보내지 않습니다.
 
 operation::walk/profile-register[snippets='http-request,request-fields,http-response,response-fields']
 
@@ -1545,7 +1565,8 @@ operation::walk/profile-register[snippets='http-request,request-fields,http-resp
 |상황 |상태 |에러 코드
 
 |선택된 강아지 없음, 맹견 견종(도사견·아메리칸 핏불테리어·아메리칸 스태퍼드셔 테리어·스태퍼드셔 불테리어·로트와일러와 그 잡종), `fightHistory` BITE, `vaccinated` false, `safetyAgreed` false |422 |`WALK_PROFILE_NOT_ELIGIBLE`
-|없는 선택지 코드, 60자를 넘는 소개, 빈 동네 이름 |400 |`WALK_PROFILE_INVALID`
+|동네 인증이 없거나 만료됨 |422 |`WALK_NEIGHBORHOOD_NOT_VERIFIED`
+|없는 선택지 코드, 60자를 넘는 소개 |400 |`WALK_PROFILE_INVALID`
 |필수 값 누락 |400 |`BAD_REQUEST`
 |===
 
@@ -1563,7 +1584,7 @@ operation::walk/profile-delete[snippets='http-request,http-response']
 
 link:{swagger-ui}#/Walk/walk-friend-list[▶ Swagger에서 Try it out,window=swagger]
 
-내 프로필이 없으면 404(`WALK_PROFILE_NOT_FOUND`)입니다. 정렬은 추천 점수, 사진 있는 프로필, 최근 활동 순입니다.
+내 프로필이 없으면 404(`WALK_PROFILE_NOT_FOUND`)입니다. 내 동네 인증이 만료돼도 조회할 수 있습니다. 정렬은 추천 점수, 사진 있는 프로필, 최근 활동 순입니다.
 `filter=ALL`이면 내 `want`가 LEARN일 때 산책 선배를, PRACTICE일 때 같이 연습할 친구를 먼저 보여 줍니다.
 
 operation::walk/friend-list[snippets='http-request,query-parameters,http-response,response-fields']
@@ -1574,7 +1595,8 @@ operation::walk/friend-list-error[snippets='http-response,response-fields']
 
 link:{swagger-ui}#/Walk/walk-friend-detail[▶ Swagger에서 Try it out,window=swagger]
 
-없는 프로필, 내 프로필, 차단 관계, 다른 시군구는 모두 404(`WALK_FRIEND_NOT_FOUND`)입니다.
+없는 프로필, 내 프로필, 차단 관계, 다른 시군구, 동네 인증 만료는 모두 404(`WALK_FRIEND_NOT_FOUND`)입니다.
+`neighborhoodVerifiedCount`는 보호자 줄의 "동네 인증 N회"입니다.
 `ownerUserId`로 커뮤니티의 사용자 차단 API를 부릅니다.
 
 operation::walk/friend-detail[snippets='http-request,path-parameters,http-response,response-fields']
