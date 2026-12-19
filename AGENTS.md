@@ -37,6 +37,7 @@
 | [docs/support.md](docs/support.md) | 자체 상담, 채널톡 회원 식별 |
 | [docs/alert.md](docs/alert.md)                                             | 개발자 Slack 알림 호출 방법, 메시지 형식, 설정, 비동기·실패 처리 |
 | [docs/report.md](docs/report.md) | 공통 신고 모듈 호출 방법, 대상 종류·사유 추가, 중복 신고 잠금, 문의와 분리한 이유 |
+| [docs/walk.md](docs/walk.md) | 산책 탭 동네 인증(30일 유효), 프로필·맹견 판별, 친구 찾기 매칭 규칙, 양방향 차단, 산책 채팅·읽음·푸시 |
 | [docs/community-block.md](docs/community-block.md) | 사용자 차단의 단방향 숨김, 조회에 차단 조건을 넣는 방법, 댓글 수를 맞추지 않은 이유 |
 | [docs/profiles.md](docs/profiles.md)                                       | local/dev/prod 프로파일 구성, DB·ddl-auto 정책 |
 

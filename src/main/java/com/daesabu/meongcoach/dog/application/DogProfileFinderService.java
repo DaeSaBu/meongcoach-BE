@@ -1,6 +1,7 @@
 package com.daesabu.meongcoach.dog.application;
 
 import com.daesabu.meongcoach.dog.application.provided.DogProfileFinder;
+import com.daesabu.meongcoach.dog.application.provided.PublicDogProfileResult;
 import com.daesabu.meongcoach.dog.application.provided.PublicDogResult;
 import com.daesabu.meongcoach.dog.application.provided.SelectedDogResult;
 import com.daesabu.meongcoach.dog.application.provided.dto.DogProfileResult;
@@ -86,6 +87,22 @@ public class DogProfileFinderService implements DogProfileFinder {
 						LinkedHashMap::new));
 		return selectedDogs.values().stream()
 				.map(SelectedDogResult::from)
+				.toList();
+	}
+
+	@Override
+	public Optional<PublicDogProfileResult> findSelectedPublicDogProfile(Long userId) {
+		return dogRepository.findFirstByUserIdAndStatusOrderByIdAsc(userId, DogStatus.SELECTED)
+				.map(PublicDogProfileResult::from);
+	}
+
+	@Override
+	public List<PublicDogProfileResult> findPublicDogProfiles(Collection<Long> dogIds) {
+		if (dogIds.isEmpty()) {
+			return List.of();
+		}
+		return dogRepository.findAllById(dogIds).stream()
+				.map(PublicDogProfileResult::from)
 				.toList();
 	}
 }

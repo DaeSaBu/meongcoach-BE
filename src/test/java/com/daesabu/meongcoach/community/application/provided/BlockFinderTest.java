@@ -117,6 +117,26 @@ class BlockFinderTest {
 		assertThat(result).isEmpty();
 	}
 
+	@Test
+	void 내가_차단했거나_나를_차단한_회원을_양방향으로_반환한다() {
+		saveBlock(USER_ID, 50L);
+		saveBlock(51L, USER_ID);
+		saveBlock(52L, 53L);
+
+		Set<Long> result = blockFinder.findBlockRelatedUserIds(USER_ID);
+
+		assertThat(result).containsExactlyInAnyOrder(50L, 51L);
+	}
+
+	@Test
+	void 어느_쪽이든_차단_기록이_있으면_양방향_차단_여부가_참이다() {
+		saveBlock(51L, USER_ID);
+
+		assertThat(blockFinder.isBlockedEitherWay(USER_ID, 51L)).isTrue();
+		assertThat(blockFinder.isBlockedEitherWay(51L, USER_ID)).isTrue();
+		assertThat(blockFinder.isBlockedEitherWay(USER_ID, 52L)).isFalse();
+	}
+
 	private void saveBlock(Long blockerId, Long blockedId) {
 		userBlockRepository.save(UserBlock.register(blockerId, blockedId));
 	}

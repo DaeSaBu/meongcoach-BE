@@ -199,6 +199,7 @@ val postProcessOpenApiSpec = tasks.register("postProcessOpenApiSpec") {
 		"coupon" to "Coupon",
 		"notification" to "Notification",
 		"support" to "Support",
+		"walk" to "Walk",
 	)
 	doLast {
 		val file = specFile.get().asFile
