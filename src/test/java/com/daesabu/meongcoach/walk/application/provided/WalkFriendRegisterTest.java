@@ -14,9 +14,11 @@ import com.daesabu.meongcoach.support.ApplicationTest;
 import com.daesabu.meongcoach.user.application.required.UserRepository;
 import com.daesabu.meongcoach.walk.application.required.WalkLikeRepository;
 import com.daesabu.meongcoach.walk.domain.exception.WalkFriendNotFoundException;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @ApplicationTest
 class WalkFriendRegisterTest {
@@ -44,6 +46,12 @@ class WalkFriendRegisterTest {
 
 	@Autowired
 	private DogRepository dogs;
+
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	@Autowired
+	private EntityManager entityManager;
 
 	private Long me;
 
@@ -104,5 +112,19 @@ class WalkFriendRegisterTest {
 
 		assertThatThrownBy(() -> register.report(me, mine, new ReportRegisterRequest("SPAM", null)))
 				.isInstanceOf(WalkFriendNotFoundException.class);
+	}
+
+	@Test
+	void 동네_인증이_만료된_친구에게도_관심을_주고_신고할_수_있다() {
+		entityManager.flush();
+		jdbc.update("UPDATE walk_neighborhoods SET verified_at = verified_at - INTERVAL '31 days' WHERE user_id = ?",
+				friendUser);
+		entityManager.clear();
+
+		register.like(me, friend);
+		register.report(me, friend, new ReportRegisterRequest("ABUSE", "산책 중 다쳤어요"));
+
+		assertThat(likes.findLikedProfileIds(me)).containsExactly(friend);
+		assertThat(reports.findAll()).anySatisfy(report -> assertThat(report.getTargetId()).isEqualTo(friend));
 	}
 }

@@ -238,7 +238,7 @@ class WalkMatchingTest {
 	}
 
 	@Test
-	void 동네_인증이_만료된_후보는_뺀다() {
+	void 동네_인증이_만료된_후보는_추천_목록에서만_빼고_상세_평가는_한다() {
 		var matching = new WalkMatching(me(MeetReaction.INDIFFERENT, WalkWant.BOTH), Set.of(), NOW);
 		var verified = other(2L, MALTESE, 9, "5", MeetReaction.INDIFFERENT, false, MANGWON);
 		var expired = friend(3L, dog(103L, 45L, MALTESE, 9, "5", PHOTO), setup(MANGWON),
@@ -246,7 +246,7 @@ class WalkMatchingTest {
 
 		assertThat(matching.match(List.of(verified, expired), FriendFilter.ALL))
 				.extracting(match -> match.friend().profile().getId()).containsExactly(2L);
-		assertThat(matching.evaluate(expired)).isEmpty();
+		assertThat(matching.evaluate(expired)).isPresent();
 	}
 
 	@Test

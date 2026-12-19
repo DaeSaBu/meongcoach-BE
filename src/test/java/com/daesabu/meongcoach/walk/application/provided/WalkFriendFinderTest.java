@@ -203,14 +203,14 @@ class WalkFriendFinderTest {
 	}
 
 	@Test
-	void 동네_인증이_만료된_친구는_목록과_상세에서_뺀다() {
+	void 동네_인증이_만료된_친구는_추천_목록에서만_빼고_상세는_보여_준다() {
 		Long expired = profileOf("만료", MANGWON);
 		Long verified = profileOf("인증", MANGWON);
 		expire(ownerOf(expired));
 
 		assertThat(finder.findFriends(me, "ALL", 0, 20).items())
 				.extracting(item -> item.match().friend().profile().getId()).containsExactly(verified);
-		assertThatThrownBy(() -> finder.findFriend(me, expired)).isInstanceOf(WalkFriendNotFoundException.class);
+		assertThat(finder.findFriend(me, expired).friend().match().friend().profile().getId()).isEqualTo(expired);
 	}
 
 	@Test
