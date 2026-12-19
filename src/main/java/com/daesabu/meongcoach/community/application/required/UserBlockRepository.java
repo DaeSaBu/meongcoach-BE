@@ -29,6 +29,16 @@ public interface UserBlockRepository extends JpaRepository<UserBlock, Long> {
 	Set<Long> findBlockerIds(Long blockedId, Collection<Long> blockerIds);
 
 	/**
+	 * 회원이 차단했거나 회원을 차단한 회원의 ID를 반환한다.
+	 */
+	@Query("""
+			select case when b.blockerId = :userId then b.blockedId else b.blockerId end
+			from UserBlock b
+			where b.blockerId = :userId or b.blockedId = :userId
+			""")
+	Set<Long> findBlockRelatedUserIds(Long userId);
+
+	/**
 	 * 회원이 대상 회원을 차단한 기록을 삭제한다. 기록이 없으면 아무것도 하지 않는다.
 	 */
 	void deleteByBlockerIdAndBlockedId(Long blockerId, Long blockedId);
