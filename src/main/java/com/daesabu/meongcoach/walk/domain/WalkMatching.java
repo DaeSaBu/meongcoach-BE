@@ -34,6 +34,7 @@ public class WalkMatching {
 	public List<WalkMatch> match(List<WalkFriend> candidates, FriendFilter filter) {
 		Predicate<WalkMatch> filterRule = filterRule(filter);
 		return candidates.stream()
+				.filter(candidate -> !candidate.neighborhood().isExpired(now))
 				.map(this::evaluate)
 				.flatMap(Optional::stream)
 				.filter(filterRule)
@@ -44,9 +45,6 @@ public class WalkMatching {
 	public Optional<WalkMatch> evaluate(WalkFriend candidate) {
 		WalkProfile profile = candidate.profile();
 		if (profile.isOwnedBy(me.profile().getUserId())) {
-			return Optional.empty();
-		}
-		if (candidate.neighborhood().isExpired(now)) {
 			return Optional.empty();
 		}
 		Neighborhood mine = me.neighborhood().getNeighborhood();
