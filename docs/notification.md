@@ -18,7 +18,7 @@ flowchart LR
 
 | 항목 | 스케줄 알림 | 이벤트 알림 |
 |---|---|---|
-| 해당 알림 | 훈련 | AI 분석, 운영 알림, 댓글, 문의 답변 |
+| 해당 알림 | 훈련 | AI 분석, 운영 알림, 댓글, 좋아요, 문의 답변, 산책 채팅 |
 | 회원 설정 | `NotificationSchedule` | `NotificationEventSetting` |
 | 발송 대상 | 그 시각을 켠 회원 | 지정한 회원 중 그 종류를 켠 회원 |
 | 문구 | 서버가 정함 | 호출자가 정함 |
@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|
 | `DeviceInstallation` | FID당 한 행 | 회원 ID, Firebase Installation ID(FID), 플랫폼(`IOS`·`ANDROID`), 마지막 확인 시각 |
 | `NotificationSchedule` | 회원·시·분당 한 행 | 시(Asia/Seoul 기준 0~23), 분(0~59), 수신 여부 |
-| `NotificationEventSetting` | 회원·종류당 한 행 | 종류(`AI_ANALYSIS`·`OPERATOR_MESSAGE`·`COMMENT`·`SUPPORT_REPLY`), 수신 여부 |
+| `NotificationEventSetting` | 회원·종류당 한 행 | 종류(`AI_ANALYSIS`·`OPERATOR_MESSAGE`·`COMMENT`·`LIKE`·`SUPPORT_REPLY`·`WALK_CHAT`), 수신 여부 |
 | `ScheduledNotificationDispatch` | 예약 시각당 한 행 | 완료한 예약 시각 |
 
 - 회원은 ID로만 참조합니다. 다른 모듈의 엔티티를 연관으로 잡지 않습니다.
@@ -110,7 +110,7 @@ FCM 호출 중에는 DB 트랜잭션을 열지 않습니다. 수신자는 별도
 전송 호출이 실패하면 502를 반환하며 재시도하지 않습니다. 그 호출 앞 배치의 수신 불가 FID는 다음 발송이 성공할 때 삭제됩니다.
 제목은 100자, 본문은 500자까지입니다. 딥링크는 선택이며 `meongcoach://`로 시작해야 합니다.
 대상 `ALL`은 `userIds` 없이, `USERS`는 1~1,000명으로 보냅니다.
-다른 모듈은 HTTP 대신 `EventNotificationDispatcher`를 호출합니다. 지금 호출하는 모듈은 `community`(댓글 알림)입니다.
+다른 모듈은 HTTP 대신 `EventNotificationDispatcher`를 호출합니다. 지금 호출하는 모듈은 `community`(댓글·좋아요 알림), `support`(상담 메시지), `walk`(산책 채팅 메시지, [walk.md](walk.md#새-메시지-푸시))입니다.
 
 ### 댓글 알림 (community 모듈 호출)
 

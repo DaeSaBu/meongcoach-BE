@@ -8,7 +8,8 @@ public enum NotificationEventType {
 	OPERATOR_MESSAGE,
 	COMMENT,
 	LIKE,
-	SUPPORT_REPLY;
+	SUPPORT_REPLY,
+	WALK_CHAT;
 
 	public static NotificationEventType from(String value) {
 		return Arrays.stream(values())
