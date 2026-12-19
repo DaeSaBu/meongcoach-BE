@@ -75,9 +75,11 @@ class WalkFriendControllerTest {
 				new BigDecimal("6.10"), "https://media.meongcoach.com/images/dog-profile/43/choco.jpg",
 				Set.of(Personality.FRIENDLY));
 		var command = WalkFixtures.command(MeetReaction.FRIENDLY, WalkWant.BOTH, true,
-				Set.of(WalkTimeSlot.WEEKDAY_EVENING, WalkTimeSlot.WEEKEND_MORNING), WalkFixtures.MANGWON);
+				Set.of(WalkTimeSlot.WEEKDAY_EVENING, WalkTimeSlot.WEEKEND_MORNING));
 		var profile = WalkFixtures.profile(5L, dog, command, LocalDateTime.parse("2026-12-18T09:00:00"));
-		var match = new WalkMatch(new WalkFriend(profile, dog), FriendType.MENTOR, true,
+		var neighborhood = WalkFixtures.verified(43L, WalkFixtures.MANGWON, LocalDateTime.now().minusDays(3));
+		neighborhood.reverify(WalkFixtures.MANGWON, LocalDateTime.now().minusDays(1));
+		var match = new WalkMatch(new WalkFriend(profile, dog, neighborhood), FriendType.MENTOR, true,
 				List.of("같은 푸들이에요", "같은 동네에 살아요", "다른 개를 반가워해요"), true, 9);
 		return new WalkFriendResult(match, "초코아빠", 3);
 	}
@@ -139,11 +141,13 @@ class WalkFriendControllerTest {
 		fields.add(fieldWithPath("meetReaction").description("다른 강아지를 만나면. FRIENDLY·INDIFFERENT·NERVOUS·REACTIVE"));
 		fields.add(fieldWithPath("ownerUserId").description("보호자 회원 ID. 커뮤니티 차단 API에 쓴다"));
 		fields.add(fieldWithPath("ownerJoinedAt").description("보호자 가입 시각"));
+		fields.add(fieldWithPath("neighborhoodVerifiedCount").description("보호자가 지금 동네에서 인증한 횟수(동네 인증 N회)"));
 
 		mockMvc.perform(get("/api/walk/friends/{profileId}", 5L).principal(CURRENT_USER)
 						.header(HttpHeaders.AUTHORIZATION, "Bearer access-token"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.ownerUserId").value(43))
+				.andExpect(jsonPath("$.neighborhoodVerifiedCount").value(2))
 				.andExpect(jsonPath("$.type").value("MENTOR"))
 				.andDo(document("walk/friend-detail",
 						pathParameters(parameterWithName("profileId").description("산책 친구 프로필 ID")),

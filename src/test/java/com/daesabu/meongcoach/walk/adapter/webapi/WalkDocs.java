@@ -52,4 +52,15 @@ final class WalkDocs {
 				fieldWithPath("timestamp").description("에러 발생 시각(UTC)")
 		};
 	}
+
+	static List<FieldDescriptor> neighborhoodFields(String prefix) {
+		return List.of(
+				fieldWithPath(prefix + "sido").description("시도"),
+				fieldWithPath(prefix + "sigungu").description("시군구"),
+				fieldWithPath(prefix + "dong").description("동"),
+				fieldWithPath(prefix + "verifiedAt").description("마지막으로 인증한 시각(서버 기준)"),
+				fieldWithPath(prefix + "expiresAt").description("인증이 만료되는 시각. 인증 시각 + 30일"),
+				fieldWithPath(prefix + "expired").description("지금 만료됐는지. 만료되면 다른 사람의 추천 목록에서 빠진다"),
+				fieldWithPath(prefix + "verifiedCount").description("같은 동에서 연속으로 인증한 횟수. 동네가 바뀌면 1"));
+	}
 }

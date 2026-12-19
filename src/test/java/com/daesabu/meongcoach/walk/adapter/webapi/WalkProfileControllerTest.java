@@ -1,6 +1,7 @@
 package com.daesabu.meongcoach.walk.adapter.webapi;
 
 import static com.daesabu.meongcoach.walk.adapter.webapi.WalkDocs.dogFields;
+import static com.daesabu.meongcoach.walk.adapter.webapi.WalkDocs.neighborhoodFields;
 import static com.daesabu.meongcoach.walk.adapter.webapi.WalkDocs.problemFields;
 import static com.epages.restdocs.apispec.MockMvcRestDocumentationWrapper.document;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +29,7 @@ import com.daesabu.meongcoach.walk.domain.WalkDog;
 import com.daesabu.meongcoach.walk.domain.WalkFixtures;
 import com.daesabu.meongcoach.walk.domain.WalkTimeSlot;
 import com.daesabu.meongcoach.walk.domain.WalkWant;
+import com.daesabu.meongcoach.walk.domain.exception.WalkNeighborhoodNotVerifiedException;
 import com.daesabu.meongcoach.walk.domain.exception.WalkProfileNotEligibleException;
 import com.daesabu.meongcoach.walk.domain.exception.WalkProfileNotFoundException;
 import java.math.BigDecimal;
@@ -62,7 +64,6 @@ class WalkProfileControllerTest {
 			  "want": "BOTH",
 			  "mentor": false,
 			  "timeSlots": ["WEEKDAY_EVENING"],
-			  "neighborhood": { "sido": "서울특별시", "sigungu": "마포구", "dong": "망원동" },
 			  "safetyAgreed": true
 			}
 			""";
@@ -80,9 +81,10 @@ class WalkProfileControllerTest {
 		WalkDog dog = new WalkDog(7L, 42L, "보리", Breed.of(RegisteredBreed.POODLE), DogSex.FEMALE, 3,
 				new BigDecimal("5.20"), "", Set.of(Personality.CALM));
 		var command = WalkFixtures.command(MeetReaction.INDIFFERENT, WalkWant.BOTH, false,
-				Set.of(WalkTimeSlot.WEEKDAY_EVENING), WalkFixtures.MANGWON);
+				Set.of(WalkTimeSlot.WEEKDAY_EVENING));
 		var profile = WalkFixtures.profile(3L, dog, command, LocalDateTime.parse("2026-12-19T10:00:00"));
-		return new WalkProfileResult(profile, dog);
+		var neighborhood = WalkFixtures.verified(42L, WalkFixtures.MANGWON, LocalDateTime.now().minusDays(2));
+		return new WalkProfileResult(profile, dog, neighborhood);
 	}
 
 	private static List<FieldDescriptor> profileFields() {
@@ -96,11 +98,9 @@ class WalkProfileControllerTest {
 				fieldWithPath("want").description("찾는 친구. LEARN·PRACTICE·BOTH"),
 				fieldWithPath("mentor").description("산책 선배로 도와줄지"),
 				fieldWithPath("timeSlots").description("산책 시간대. 빈 배열이면 모든 시간"),
-				fieldWithPath("neighborhood").description("동네"),
-				fieldWithPath("neighborhood.sido").description("시도"),
-				fieldWithPath("neighborhood.sigungu").description("시군구"),
-				fieldWithPath("neighborhood.dong").description("동")));
+				fieldWithPath("neighborhood").description("인증한 동네")));
 		fields.addAll(dogFields("dog."));
+		fields.addAll(neighborhoodFields("neighborhood."));
 		return fields;
 	}
 
@@ -113,6 +113,8 @@ class WalkProfileControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.dog.profileImageUrl").doesNotExist())
 				.andExpect(jsonPath("$.dog.breedName").value("푸들"))
+				.andExpect(jsonPath("$.neighborhood.expired").value(false))
+				.andExpect(jsonPath("$.neighborhood.verifiedCount").value(1))
 				.andDo(document("walk/profile-me", responseFields(profileFields())));
 	}
 
@@ -151,10 +153,6 @@ class WalkProfileControllerTest {
 								fieldWithPath("mentor").description("필수. 산책 선배로 도와줄지"),
 								fieldWithPath("timeSlots").type(JsonFieldType.ARRAY).optional().description(
 										"산책 시간대. WEEKDAY_MORNING·WEEKDAY_EVENING·WEEKEND_MORNING·WEEKEND_AFTERNOON. 비우면 모든 시간"),
-								fieldWithPath("neighborhood").description("필수. 앱이 기기에서 주소로 바꾼 동네 이름. 좌표는 보내지 않음"),
-								fieldWithPath("neighborhood.sido").description("필수. 시도, 30자 이내"),
-								fieldWithPath("neighborhood.sigungu").description("필수. 시군구, 30자 이내"),
-								fieldWithPath("neighborhood.dong").description("필수. 동, 30자 이내"),
 								fieldWithPath("safetyAgreed").description("필수. 안전 약속 4개 동의. false면 만들 수 없음")),
 						responseFields(profileFields())));
 	}
@@ -170,6 +168,17 @@ class WalkProfileControllerTest {
 				.andExpect(status().is(422))
 				.andExpect(jsonPath("$.code").value("WALK_PROFILE_NOT_ELIGIBLE"))
 				.andDo(document("walk/profile-register-error", responseFields(problemFields())));
+	}
+
+	@Test
+	void 동네_인증이_없거나_만료됐으면_422를_반환한다() throws Exception {
+		given(register.register(eq(42L), any())).willThrow(new WalkNeighborhoodNotVerifiedException());
+
+		mockMvc.perform(put("/api/walk/profiles/me").principal(CURRENT_USER)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content(REQUEST))
+				.andExpect(status().is(422))
+				.andExpect(jsonPath("$.code").value("WALK_NEIGHBORHOOD_NOT_VERIFIED"));
 	}
 
 	@Test
