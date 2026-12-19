@@ -23,10 +23,12 @@ public class WalkMatching {
 
 	private final WalkFriend me;
 	private final Set<Long> likedProfileIds;
+	private final LocalDateTime now;
 
-	public WalkMatching(WalkFriend me, Set<Long> likedProfileIds) {
+	public WalkMatching(WalkFriend me, Set<Long> likedProfileIds, LocalDateTime now) {
 		this.me = me;
 		this.likedProfileIds = Set.copyOf(likedProfileIds);
+		this.now = now;
 	}
 
 	public List<WalkMatch> match(List<WalkFriend> candidates, FriendFilter filter) {
@@ -44,14 +46,19 @@ public class WalkMatching {
 		if (profile.isOwnedBy(me.profile().getUserId())) {
 			return Optional.empty();
 		}
-		if (!me.profile().getNeighborhood().isSameDistrict(profile.getNeighborhood())) {
+		if (candidate.neighborhood().isExpired(now)) {
+			return Optional.empty();
+		}
+		Neighborhood mine = me.neighborhood().getNeighborhood();
+		Neighborhood theirs = candidate.neighborhood().getNeighborhood();
+		if (!mine.isSameDistrict(theirs)) {
 			return Optional.empty();
 		}
 		if (!me.dog().isWeightCompatible(candidate.dog())) {
 			return Optional.empty();
 		}
 		FriendType type = profile.friendType();
-		boolean sameDong = me.profile().getNeighborhood().isSameDong(profile.getNeighborhood());
+		boolean sameDong = mine.isSameDong(theirs);
 		List<String> reasons = reasons(candidate, sameDong);
 		boolean liked = likedProfileIds.contains(profile.getId());
 		int score = score(candidate, type, sameDong);

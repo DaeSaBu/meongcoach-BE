@@ -2,7 +2,6 @@ package com.daesabu.meongcoach.walk.application.provided;
 
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.HAPJEONG;
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.MANGWON;
-import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.request;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -36,6 +35,9 @@ class WalkChatFinderTest {
 	private WalkProfileRegister profileRegister;
 
 	@Autowired
+	private WalkNeighborhoodRegister neighborhoodRegister;
+
+	@Autowired
 	private UserRepository users;
 
 	@Autowired
@@ -53,14 +55,14 @@ class WalkChatFinderTest {
 
 	@BeforeEach
 	void setUp() {
-		members = new WalkMembers(users, dogs);
+		members = new WalkMembers(users, dogs, neighborhoodRegister, profileRegister);
 		me = members.memberWithDog("나");
-		profileRegister.register(me, request(MANGWON));
+		members.profile(me, MANGWON);
 	}
 
 	private Long partnerProfile(String nickname) {
 		Long partner = members.memberWithDog(nickname);
-		return profileRegister.register(partner, request(HAPJEONG)).profile().getId();
+		return members.profile(partner, HAPJEONG).profile().getId();
 	}
 
 	private Long open(Long profileId) {

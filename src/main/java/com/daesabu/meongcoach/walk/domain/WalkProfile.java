@@ -6,7 +6,6 @@ import com.daesabu.meongcoach.walk.domain.exception.WalkProfileNotEligibleExcept
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -30,11 +29,8 @@ import org.hibernate.annotations.SQLRestriction;
 
 @Getter
 @Entity
-@Table(name = "walk_profiles", indexes = {
-		@Index(name = "uk_walk_profiles_active_user", columnList = "(user_id)", unique = true,
-				options = "WHERE deleted_at IS NULL"),
-		@Index(name = "idx_walk_profiles_district", columnList = "sido, sigungu")
-})
+@Table(name = "walk_profiles", indexes = @Index(name = "uk_walk_profiles_active_user", columnList = "(user_id)",
+		unique = true, options = "WHERE deleted_at IS NULL"))
 @SQLRestriction("deleted_at IS NULL")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class WalkProfile extends BaseEntity {
@@ -81,9 +77,6 @@ public class WalkProfile extends BaseEntity {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "time_slot", nullable = false, length = 20)
 	private Set<WalkTimeSlot> timeSlots = new HashSet<>();
-
-	@Embedded
-	private Neighborhood neighborhood;
 
 	@Column(nullable = false)
 	private LocalDateTime safetyAgreedAt;
@@ -145,7 +138,6 @@ public class WalkProfile extends BaseEntity {
 		this.want = command.want();
 		this.mentor = command.mentor();
 		this.timeSlots = copyOf(command.timeSlots());
-		this.neighborhood = command.neighborhood();
 	}
 
 	private static void verifyEligible(WalkDog dog, WalkProfileCommand command) {

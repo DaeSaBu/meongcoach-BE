@@ -1,7 +1,6 @@
 package com.daesabu.meongcoach.walk.application.provided;
 
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.MANGWON;
-import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.request;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -29,6 +28,9 @@ class WalkFriendRegisterTest {
 	private WalkProfileRegister profileRegister;
 
 	@Autowired
+	private WalkNeighborhoodRegister neighborhoodRegister;
+
+	@Autowired
 	private WalkLikeRepository likes;
 
 	@Autowired
@@ -49,13 +51,15 @@ class WalkFriendRegisterTest {
 
 	private Long friend;
 
+	private WalkMembers members;
+
 	@BeforeEach
 	void setUp() {
-		WalkMembers members = new WalkMembers(users, dogs);
+		members = new WalkMembers(users, dogs, neighborhoodRegister, profileRegister);
 		me = members.memberWithDog("나");
-		profileRegister.register(me, request(MANGWON));
+		members.profile(me, MANGWON);
 		friendUser = members.memberWithDog("친구");
-		friend = profileRegister.register(friendUser, request(MANGWON)).profile().getId();
+		friend = members.profile(friendUser, MANGWON).profile().getId();
 	}
 
 	@Test
@@ -96,7 +100,7 @@ class WalkFriendRegisterTest {
 
 	@Test
 	void 내_프로필은_신고할_수_없다() {
-		Long mine = profileRegister.register(me, request(MANGWON)).profile().getId();
+		Long mine = members.profile(me, MANGWON).profile().getId();
 
 		assertThatThrownBy(() -> register.report(me, mine, new ReportRegisterRequest("SPAM", null)))
 				.isInstanceOf(WalkFriendNotFoundException.class);

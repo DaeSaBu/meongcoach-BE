@@ -3,7 +3,6 @@ package com.daesabu.meongcoach.walk.application.provided;
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.HAPJEONG;
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.JAMSIL;
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.MANGWON;
-import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.request;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -23,6 +22,7 @@ import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @ApplicationTest
 class WalkFriendFinderTest {
@@ -32,6 +32,9 @@ class WalkFriendFinderTest {
 
 	@Autowired
 	private WalkProfileRegister profileRegister;
+
+	@Autowired
+	private WalkNeighborhoodRegister neighborhoodRegister;
 
 	@Autowired
 	private WalkFriendRegister friendRegister;
@@ -48,20 +51,23 @@ class WalkFriendFinderTest {
 	@Autowired
 	private EntityManager entityManager;
 
+	@Autowired
+	private JdbcTemplate jdbc;
+
 	private WalkMembers members;
 
 	private Long me;
 
 	@BeforeEach
 	void setUp() {
-		members = new WalkMembers(users, dogs);
+		members = new WalkMembers(users, dogs, neighborhoodRegister, profileRegister);
 		me = members.memberWithDog("나");
-		profileRegister.register(me, request(MANGWON));
+		members.profile(me, MANGWON);
 	}
 
 	private Long profileOf(String nickname, com.daesabu.meongcoach.walk.application.provided.dto.WalkNeighborhoodRequest neighborhood) {
 		Long userId = members.memberWithDog(nickname);
-		return profileRegister.register(userId, request(neighborhood)).profile().getId();
+		return members.profile(userId, neighborhood).profile().getId();
 	}
 
 	@Test
@@ -115,7 +121,7 @@ class WalkFriendFinderTest {
 	@Test
 	void 산책_선배와_같이_연습할_친구를_필터로_나눈다() {
 		Long mentorUser = members.memberWithDog("선배");
-		Long mentor = profileRegister.register(mentorUser, request("FRIENDLY", "BOTH", true, MANGWON))
+		Long mentor = members.profile(mentorUser, "FRIENDLY", "BOTH", true, MANGWON)
 				.profile().getId();
 		Long peer = profileOf("친구", MANGWON);
 
@@ -131,7 +137,7 @@ class WalkFriendFinderTest {
 		Long liked = profileOf("관심", MANGWON);
 		profileOf("무관심", MANGWON);
 		Long other = members.memberWithDog("다른사람");
-		profileRegister.register(other, request(HAPJEONG));
+		members.profile(other, HAPJEONG);
 		friendRegister.like(me, liked);
 		friendRegister.like(other, liked);
 
@@ -182,9 +188,9 @@ class WalkFriendFinderTest {
 	void 범위_밖이거나_그만둔_프로필이거나_내_프로필이면_상세를_찾을_수_없다() {
 		Long far = profileOf("잠실", JAMSIL);
 		Long quitter = members.memberWithDog("그만둠");
-		Long quit = profileRegister.register(quitter, request(MANGWON)).profile().getId();
+		Long quit = members.profile(quitter, MANGWON).profile().getId();
 		profileRegister.delete(quitter);
-		Long mine = profileRegister.register(me, request(MANGWON)).profile().getId();
+		Long mine = members.profile(me, MANGWON).profile().getId();
 
 		assertThatThrownBy(() -> finder.findFriend(me, far)).isInstanceOf(WalkFriendNotFoundException.class);
 		assertThatThrownBy(() -> finder.findFriend(me, quit)).isInstanceOf(WalkFriendNotFoundException.class);
@@ -194,5 +200,44 @@ class WalkFriendFinderTest {
 
 	private Long ownerOf(Long profileId) {
 		return entityManager.find(com.daesabu.meongcoach.walk.domain.WalkProfile.class, profileId).getUserId();
+	}
+
+	@Test
+	void 동네_인증이_만료된_친구는_목록과_상세에서_뺀다() {
+		Long expired = profileOf("만료", MANGWON);
+		Long verified = profileOf("인증", MANGWON);
+		expire(ownerOf(expired));
+
+		assertThat(finder.findFriends(me, "ALL", 0, 20).items())
+				.extracting(item -> item.match().friend().profile().getId()).containsExactly(verified);
+		assertThatThrownBy(() -> finder.findFriend(me, expired)).isInstanceOf(WalkFriendNotFoundException.class);
+	}
+
+	@Test
+	void 내_동네_인증이_만료돼도_친구를_찾을_수_있다() {
+		Long friend = profileOf("친구", MANGWON);
+		expire(me);
+
+		assertThat(finder.findFriends(me, "ALL", 0, 20).items())
+				.extracting(item -> item.match().friend().profile().getId()).containsExactly(friend);
+	}
+
+	@Test
+	void 친구_상세에_동네_인증_횟수를_담는다() {
+		Long userId = members.memberWithDog("세번");
+		members.verify(userId, MANGWON);
+		members.verify(userId, MANGWON);
+		Long friend = members.profile(userId, MANGWON).profile().getId();
+
+		WalkFriendDetailResult result = finder.findFriend(me, friend);
+
+		assertThat(result.friend().match().friend().neighborhood().getVerifiedCount()).isEqualTo(3);
+	}
+
+	private void expire(Long userId) {
+		entityManager.flush();
+		jdbc.update("UPDATE walk_neighborhoods SET verified_at = verified_at - INTERVAL '31 days' WHERE user_id = ?",
+				userId);
+		entityManager.clear();
 	}
 }

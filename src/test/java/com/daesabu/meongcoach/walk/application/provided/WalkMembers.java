@@ -11,6 +11,7 @@ import com.daesabu.meongcoach.user.domain.User;
 import com.daesabu.meongcoach.user.domain.UserProfileCreateCommand;
 import com.daesabu.meongcoach.walk.application.provided.dto.WalkNeighborhoodRequest;
 import com.daesabu.meongcoach.walk.application.provided.dto.WalkProfileRequest;
+import com.daesabu.meongcoach.walk.application.provided.dto.WalkProfileResult;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,20 +25,38 @@ public class WalkMembers {
 
 	private final UserRepository users;
 	private final DogRepository dogs;
+	private final WalkNeighborhoodRegister neighborhoods;
+	private final WalkProfileRegister profiles;
 
-	public WalkMembers(UserRepository users, DogRepository dogs) {
+	public WalkMembers(UserRepository users, DogRepository dogs, WalkNeighborhoodRegister neighborhoods,
+			WalkProfileRegister profiles) {
 		this.users = users;
 		this.dogs = dogs;
+		this.neighborhoods = neighborhoods;
+		this.profiles = profiles;
 	}
 
-	public static WalkProfileRequest request(WalkNeighborhoodRequest neighborhood) {
-		return request("INDIFFERENT", "BOTH", false, neighborhood);
+	public static WalkProfileRequest request() {
+		return request("INDIFFERENT", "BOTH", false);
 	}
 
-	public static WalkProfileRequest request(String reaction, String want, boolean mentor,
-			WalkNeighborhoodRequest neighborhood) {
+	public static WalkProfileRequest request(String reaction, String want, boolean mentor) {
 		return new WalkProfileRequest("같이 걸어요", reaction, "NONE", true, want, mentor, List.of("WEEKDAY_EVENING"),
-				neighborhood, true);
+				true);
+	}
+
+	public void verify(Long userId, WalkNeighborhoodRequest neighborhood) {
+		neighborhoods.verify(userId, neighborhood);
+	}
+
+	public WalkProfileResult profile(Long userId, WalkNeighborhoodRequest neighborhood) {
+		return profile(userId, "INDIFFERENT", "BOTH", false, neighborhood);
+	}
+
+	public WalkProfileResult profile(Long userId, String reaction, String want, boolean mentor,
+			WalkNeighborhoodRequest neighborhood) {
+		verify(userId, neighborhood);
+		return profiles.register(userId, request(reaction, want, mentor));
 	}
 
 	public Long member(String nickname) {

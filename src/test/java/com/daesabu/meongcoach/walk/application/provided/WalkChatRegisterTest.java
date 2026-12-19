@@ -1,7 +1,6 @@
 package com.daesabu.meongcoach.walk.application.provided;
 
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.MANGWON;
-import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.request;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -43,6 +42,9 @@ class WalkChatRegisterTest {
 	private WalkProfileRegister profileRegister;
 
 	@Autowired
+	private WalkNeighborhoodRegister neighborhoodRegister;
+
+	@Autowired
 	private UserBlockRepository blocks;
 
 	@Autowired
@@ -61,11 +63,11 @@ class WalkChatRegisterTest {
 
 	@BeforeEach
 	void setUp() {
-		members = new WalkMembers(users, dogs);
+		members = new WalkMembers(users, dogs, neighborhoodRegister, profileRegister);
 		me = members.memberWithDog("나");
-		profileRegister.register(me, request(MANGWON));
+		members.profile(me, MANGWON);
 		partner = members.memberWithDog("친구");
-		partnerProfile = profileRegister.register(partner, request(MANGWON)).profile().getId();
+		partnerProfile = members.profile(partner, MANGWON).profile().getId();
 	}
 
 	private Long open() {
@@ -88,7 +90,7 @@ class WalkChatRegisterTest {
 	@Test
 	void 상대가_먼저_열어도_같은_대화다() {
 		Long mine = open();
-		Long myProfile = profileRegister.register(me, request(MANGWON)).profile().getId();
+		Long myProfile = members.profile(me, MANGWON).profile().getId();
 
 		Long theirs = register.open(partner, new WalkConversationOpenRequest(myProfile)).conversation().getId();
 
@@ -105,7 +107,7 @@ class WalkChatRegisterTest {
 
 	@Test
 	void 없는_프로필이나_내_프로필로는_대화를_열_수_없다() {
-		Long myProfile = profileRegister.register(me, request(MANGWON)).profile().getId();
+		Long myProfile = members.profile(me, MANGWON).profile().getId();
 
 		assertThatThrownBy(() -> register.open(me, new WalkConversationOpenRequest(Long.MAX_VALUE)))
 				.isInstanceOf(WalkFriendNotFoundException.class);

@@ -11,7 +11,9 @@ public enum WalkErrorCode implements ErrorCode {
 	WALK_CHAT_BLOCKED(403, "차단 관계인 회원과는 대화할 수 없습니다."),
 	WALK_PROFILE_NOT_FOUND(404, "산책 친구 프로필이 없습니다."),
 	WALK_FRIEND_NOT_FOUND(404, "산책 친구를 찾을 수 없습니다."),
-	WALK_PROFILE_NOT_ELIGIBLE(422, "산책 친구 프로필을 만들 수 없는 조건입니다.");
+	WALK_NEIGHBORHOOD_NOT_FOUND(404, "동네 인증 기록이 없습니다."),
+	WALK_PROFILE_NOT_ELIGIBLE(422, "산책 친구 프로필을 만들 수 없는 조건입니다."),
+	WALK_NEIGHBORHOOD_NOT_VERIFIED(422, "동네 인증이 없거나 만료됐습니다.");
 
 	private final int status;
 	private final String message;

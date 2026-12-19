@@ -1,7 +1,6 @@
 package com.daesabu.meongcoach.walk.application.provided;
 
 import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.MANGWON;
-import static com.daesabu.meongcoach.walk.application.provided.WalkMembers.request;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
@@ -44,6 +43,9 @@ class WalkChatRegisterNotificationTest {
 	private WalkProfileRegister profileRegister;
 
 	@Autowired
+	private WalkNeighborhoodRegister neighborhoodRegister;
+
+	@Autowired
 	private UserRepository users;
 
 	@Autowired
@@ -76,13 +78,13 @@ class WalkChatRegisterNotificationTest {
 	void setUp() {
 		when(sender.send(anyList())).thenReturn(new NotificationDelivery(1, 0, List.of()));
 		new TransactionTemplate(transactions).executeWithoutResult(status -> {
-			WalkMembers members = new WalkMembers(users, dogs);
+			WalkMembers members = new WalkMembers(users, dogs, neighborhoodRegister, profileRegister);
 			me = members.memberWithDog("보리맘");
 			partner = members.memberWithDog("초코맘");
 			userIds.add(me);
 			userIds.add(partner);
-			profileRegister.register(me, request(MANGWON));
-			Long partnerProfile = profileRegister.register(partner, request(MANGWON)).profile().getId();
+			members.profile(me, MANGWON);
+			Long partnerProfile = members.profile(partner, MANGWON).profile().getId();
 			settings.save(NotificationEventSetting.create(partner, NotificationEventType.WALK_CHAT, true));
 			installations.save(DeviceInstallation.register(partner,
 					new DeviceInstallationRegisterCommand(UUID.randomUUID().toString(), DevicePlatform.IOS),
@@ -99,6 +101,7 @@ class WalkChatRegisterNotificationTest {
 		jdbc.update("DELETE FROM walk_conversations");
 		jdbc.update("DELETE FROM walk_profile_time_slots");
 		jdbc.update("DELETE FROM walk_profiles");
+		jdbc.update("DELETE FROM walk_neighborhoods");
 		new TransactionTemplate(transactions).executeWithoutResult(status -> userIds.forEach(id -> {
 			installations.deleteAllByUserId(id);
 			settings.deleteAllByUserId(id);
