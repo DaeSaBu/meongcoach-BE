@@ -1,12 +1,14 @@
 package com.daesabu.meongcoach.user.application.provided;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.daesabu.meongcoach.support.ApplicationTest;
 import com.daesabu.meongcoach.user.application.required.UserRepository;
 import com.daesabu.meongcoach.user.domain.User;
 import com.daesabu.meongcoach.user.domain.UserProfileCreateCommand;
 import com.daesabu.meongcoach.user.domain.UserRole;
+import com.daesabu.meongcoach.user.domain.exception.UserNotFoundException;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Set;
@@ -106,6 +108,19 @@ class UserFinderTest {
 
         assertThat(userFinder.findActiveOperatorIds()).containsExactlyInAnyOrder(admin.getId(), expert.getId());
     }
+
+	@Test
+	void 회원의_가입_시각을_반환한다() {
+		User user = saveUserWithProfile("멍멍이집사", null);
+		flushAndClear();
+
+		assertThat(userFinder.findJoinedAt(user.getId())).isEqualTo(user.getCreatedAt());
+	}
+
+	@Test
+	void 없는_회원의_가입_시각은_조회할_수_없다() {
+		assertThatThrownBy(() -> userFinder.findJoinedAt(-1L)).isInstanceOf(UserNotFoundException.class);
+	}
 
 	private User saveUserWithProfile(String nickname, String profileImageUrl) {
 		User user = User.registerUser();
