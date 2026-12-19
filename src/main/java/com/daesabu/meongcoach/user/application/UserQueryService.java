@@ -8,6 +8,7 @@ import com.daesabu.meongcoach.user.domain.User;
 import com.daesabu.meongcoach.user.domain.UserRole;
 import com.daesabu.meongcoach.user.domain.UserStatus;
 import com.daesabu.meongcoach.user.domain.exception.UserNotFoundException;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -55,5 +56,11 @@ public class UserQueryService implements UserFinder {
 			return Set.of();
 		}
 		return userRepository.findIdsByIdInAndStatus(userIds, UserStatus.ACTIVE);
+	}
+
+	@Override
+	public LocalDateTime findJoinedAt(Long userId) {
+		User user = findById(userId);
+		return user.getCreatedAt();
 	}
 }
