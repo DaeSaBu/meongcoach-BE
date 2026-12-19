@@ -1,9 +1,11 @@
 package com.daesabu.meongcoach.walk.application;
 
+import com.daesabu.meongcoach.walk.application.provided.WalkNeighborhoodFinder;
 import com.daesabu.meongcoach.walk.application.provided.WalkProfileFinder;
 import com.daesabu.meongcoach.walk.application.provided.dto.WalkProfileResult;
 import com.daesabu.meongcoach.walk.application.required.WalkProfileRepository;
 import com.daesabu.meongcoach.walk.domain.WalkDog;
+import com.daesabu.meongcoach.walk.domain.WalkNeighborhood;
 import com.daesabu.meongcoach.walk.domain.WalkProfile;
 import com.daesabu.meongcoach.walk.domain.exception.WalkFriendNotFoundException;
 import com.daesabu.meongcoach.walk.domain.exception.WalkProfileNotFoundException;
@@ -19,6 +21,7 @@ public class WalkProfileQueryService implements WalkProfileFinder {
 
 	private final WalkProfileRepository profiles;
 	private final WalkDogReader dogs;
+	private final WalkNeighborhoodFinder neighborhoodFinder;
 
 	@Override
 	public WalkProfileResult findMyProfile(Long userId) {
@@ -27,7 +30,8 @@ public class WalkProfileQueryService implements WalkProfileFinder {
 		if (dog == null) {
 			throw new WalkProfileNotFoundException();
 		}
-		return new WalkProfileResult(profile, dog);
+		WalkNeighborhood neighborhood = neighborhoodFinder.findMyNeighborhood(userId);
+		return new WalkProfileResult(profile, dog, neighborhood);
 	}
 
 	@Override

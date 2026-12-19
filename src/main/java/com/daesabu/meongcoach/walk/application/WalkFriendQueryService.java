@@ -11,6 +11,7 @@ import com.daesabu.meongcoach.walk.application.provided.dto.WalkFriendResult;
 import com.daesabu.meongcoach.walk.application.provided.dto.WalkProfileResult;
 import com.daesabu.meongcoach.walk.application.required.WalkLikeCount;
 import com.daesabu.meongcoach.walk.application.required.WalkLikeRepository;
+import com.daesabu.meongcoach.walk.application.required.WalkNeighborhoodRepository;
 import com.daesabu.meongcoach.walk.application.required.WalkProfileRepository;
 import com.daesabu.meongcoach.walk.domain.FriendFilter;
 import com.daesabu.meongcoach.walk.domain.Neighborhood;
@@ -18,12 +19,14 @@ import com.daesabu.meongcoach.walk.domain.WalkDog;
 import com.daesabu.meongcoach.walk.domain.WalkFriend;
 import com.daesabu.meongcoach.walk.domain.WalkMatch;
 import com.daesabu.meongcoach.walk.domain.WalkMatching;
+import com.daesabu.meongcoach.walk.domain.WalkNeighborhood;
 import com.daesabu.meongcoach.walk.domain.WalkProfile;
 import com.daesabu.meongcoach.walk.domain.exception.WalkFriendNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -38,6 +41,7 @@ public class WalkFriendQueryService implements WalkFriendFinder {
 	private final WalkProfileRepository profiles;
 	private final WalkLikeRepository likes;
 	private final WalkDogReader dogs;
+	private final WalkNeighborhoodRepository neighborhoods;
 	private final BlockFinder blockFinder;
 	private final UserFinder userFinder;
 
@@ -45,9 +49,12 @@ public class WalkFriendQueryService implements WalkFriendFinder {
 	public WalkFriendPageResult findFriends(Long userId, String filter, int page, int size) {
 		FriendFilter friendFilter = FriendFilter.from(filter);
 		WalkProfileResult mine = profileFinder.findMyProfile(userId);
-		Neighborhood neighborhood = mine.profile().getNeighborhood();
-		List<WalkProfile> candidates = profiles.findByDistrict(neighborhood.sido(), neighborhood.sigungu());
-		VisibleFriends visible = visibleFriends(userId, candidates);
+		Neighborhood neighborhood = mine.neighborhood().getNeighborhood();
+		List<WalkNeighborhood> districtNeighborhoods = neighborhoods.findByDistrict(neighborhood.sido(),
+				neighborhood.sigungu());
+		List<Long> candidateUserIds = districtNeighborhoods.stream().map(WalkNeighborhood::getUserId).toList();
+		List<WalkProfile> candidates = profiles.findByUserIdIn(candidateUserIds);
+		VisibleFriends visible = visibleFriends(userId, candidates, districtNeighborhoods);
 		List<WalkMatch> matches = matching(userId, mine).match(visible.friends(), friendFilter);
 		int from = Math.min(Math.max(page, 0) * size, matches.size());
 		int to = Math.min(from + size, matches.size());
@@ -60,7 +67,8 @@ public class WalkFriendQueryService implements WalkFriendFinder {
 	public WalkFriendDetailResult findFriend(Long userId, Long profileId) {
 		WalkProfileResult mine = profileFinder.findMyProfile(userId);
 		WalkProfile profile = profileFinder.findOtherProfile(userId, profileId);
-		VisibleFriends visible = visibleFriends(userId, List.of(profile));
+		List<WalkNeighborhood> ownerNeighborhoods = neighborhoods.findByUserIdIn(List.of(profile.getUserId()));
+		VisibleFriends visible = visibleFriends(userId, List.of(profile), ownerNeighborhoods);
 		WalkMatch match = visible.friends().stream()
 				.findFirst()
 				.flatMap(friend -> matching(userId, mine).evaluate(friend))
@@ -72,13 +80,18 @@ public class WalkFriendQueryService implements WalkFriendFinder {
 
 	private WalkMatching matching(Long userId, WalkProfileResult mine) {
 		Set<Long> liked = likes.findLikedProfileIds(userId);
-		return new WalkMatching(new WalkFriend(mine.profile(), mine.dog()), liked);
+		WalkFriend me = new WalkFriend(mine.profile(), mine.dog(), mine.neighborhood());
+		return new WalkMatching(me, liked, LocalDateTime.now());
 	}
 
-	private VisibleFriends visibleFriends(Long userId, List<WalkProfile> candidates) {
+	private VisibleFriends visibleFriends(Long userId, List<WalkProfile> candidates,
+			List<WalkNeighborhood> candidateNeighborhoods) {
 		Set<Long> blocked = blockFinder.findBlockRelatedUserIds(userId);
+		Map<Long, WalkNeighborhood> neighborhoodsByUser = candidateNeighborhoods.stream()
+				.collect(Collectors.toMap(WalkNeighborhood::getUserId, Function.identity()));
 		List<WalkProfile> unblocked = candidates.stream()
 				.filter(profile -> !blocked.contains(profile.getUserId()))
+				.filter(profile -> neighborhoodsByUser.containsKey(profile.getUserId()))
 				.toList();
 		List<Long> ownerIds = unblocked.stream().map(WalkProfile::getUserId).toList();
 		Set<Long> activeIds = userFinder.findActiveUserIds(ownerIds);
@@ -89,7 +102,8 @@ public class WalkFriendQueryService implements WalkFriendFinder {
 		List<WalkFriend> friends = unblocked.stream()
 				.filter(profile -> nicknames.containsKey(profile.getUserId()))
 				.filter(profile -> isOwnedDog(profile, dogsById.get(profile.getDogId())))
-				.map(profile -> new WalkFriend(profile, dogsById.get(profile.getDogId())))
+				.map(profile -> new WalkFriend(profile, dogsById.get(profile.getDogId()),
+						neighborhoodsByUser.get(profile.getUserId())))
 				.toList();
 		return new VisibleFriends(friends, nicknames);
 	}

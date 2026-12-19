@@ -15,7 +15,7 @@ public record FriendCardResponse(Long profileId, FriendType type, DogSummaryResp
 		WalkMatch match = result.match();
 		WalkProfile profile = match.friend().profile();
 		return new FriendCardResponse(profile.getId(), match.type(), DogSummaryResponse.from(match.friend().dog()),
-				result.ownerNickname(), profile.getNeighborhood().dong(), match.sameDong(),
+				result.ownerNickname(), match.friend().neighborhood().getNeighborhood().dong(), match.sameDong(),
 				WalkProfileResponse.sorted(profile), match.reasons(), match.liked(), result.likeCount());
 	}
 }

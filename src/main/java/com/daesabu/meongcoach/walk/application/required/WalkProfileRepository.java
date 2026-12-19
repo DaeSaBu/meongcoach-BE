@@ -23,15 +23,6 @@ public interface WalkProfileRepository extends JpaRepository<WalkProfile, Long> 
 	List<WalkProfile> findByUserIdIn(Collection<Long> userIds);
 
 	/**
-	 * 같은 시도·시군구의 프로필을 조회한다.
-	 */
-	@Query("""
-			select p from WalkProfile p
-			where p.neighborhood.sido = :sido and p.neighborhood.sigungu = :sigungu
-			""")
-	List<WalkProfile> findByDistrict(String sido, String sigungu);
-
-	/**
 	 * 회원 ID를 키로 PostgreSQL 트랜잭션 advisory lock을 잡는다. 잡은 락은 현재 트랜잭션이 끝날 때 풀린다.
 	 */
 	@Query(value = "SELECT 1 FROM pg_advisory_xact_lock(:userId)", nativeQuery = true)

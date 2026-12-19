@@ -7,11 +7,13 @@ import com.daesabu.meongcoach.walk.application.provided.dto.WalkConversationResu
 import com.daesabu.meongcoach.walk.application.provided.dto.WalkPartnerResult;
 import com.daesabu.meongcoach.walk.application.required.WalkConversationRepository;
 import com.daesabu.meongcoach.walk.application.required.WalkMessageRepository;
+import com.daesabu.meongcoach.walk.application.required.WalkNeighborhoodRepository;
 import com.daesabu.meongcoach.walk.application.required.WalkProfileRepository;
 import com.daesabu.meongcoach.walk.application.required.WalkUnreadCount;
 import com.daesabu.meongcoach.walk.domain.WalkConversation;
 import com.daesabu.meongcoach.walk.domain.WalkDog;
 import com.daesabu.meongcoach.walk.domain.WalkMessage;
+import com.daesabu.meongcoach.walk.domain.WalkNeighborhood;
 import com.daesabu.meongcoach.walk.domain.WalkProfile;
 import com.daesabu.meongcoach.walk.domain.exception.WalkChatAccessDeniedException;
 import com.daesabu.meongcoach.walk.domain.exception.WalkChatCursorInvalidException;
@@ -35,6 +37,7 @@ public class WalkChatQueryService implements WalkChatFinder {
 	private final WalkMessageRepository messages;
 	private final WalkProfileRepository profiles;
 	private final WalkDogReader dogs;
+	private final WalkNeighborhoodRepository neighborhoods;
 	private final UserFinder userFinder;
 
 	@Override
@@ -113,6 +116,9 @@ public class WalkChatQueryService implements WalkChatFinder {
 				.collect(Collectors.toMap(UserProfileSummaryResult::userId, UserProfileSummaryResult::nickname));
 		Map<Long, WalkProfile> partnerProfiles = profiles.findByUserIdIn(partnerIds).stream()
 				.collect(Collectors.toMap(WalkProfile::getUserId, Function.identity()));
+		Map<Long, String> partnerDongs = neighborhoods.findByUserIdIn(partnerIds).stream()
+				.collect(Collectors.toMap(WalkNeighborhood::getUserId,
+						neighborhood -> neighborhood.getNeighborhood().dong()));
 		List<Long> dogIds = partnerProfiles.values().stream().map(WalkProfile::getDogId).toList();
 		Map<Long, WalkDog> partnerDogs = dogs.findByIds(dogIds);
 		Map<Long, WalkMessage> lastMessages = messages.findLatestByConversationIds(conversationIds).stream()
@@ -123,7 +129,7 @@ public class WalkChatQueryService implements WalkChatFinder {
 				.map(conversation -> {
 					Long partnerId = conversation.partnerOf(userId);
 					WalkPartnerResult partner = partner(partnerId, nicknames.get(partnerId),
-							partnerProfiles.get(partnerId), partnerDogs);
+							partnerProfiles.get(partnerId), partnerDogs, partnerDongs.get(partnerId));
 					return new WalkConversationResult(conversation, partner, lastMessages.get(conversation.getId()),
 							unreadCounts.getOrDefault(conversation.getId(), 0L));
 				})
@@ -131,16 +137,14 @@ public class WalkChatQueryService implements WalkChatFinder {
 	}
 
 	private WalkPartnerResult partner(Long partnerId, String nickname, WalkProfile profile,
-			Map<Long, WalkDog> partnerDogs) {
+			Map<Long, WalkDog> partnerDogs, String dong) {
 		if (profile == null) {
 			return new WalkPartnerResult(partnerId, nickname, null, null, null, null);
 		}
 		WalkDog dog = partnerDogs.get(profile.getDogId());
 		if (dog == null) {
-			return new WalkPartnerResult(partnerId, nickname, profile.getId(), null, null,
-					profile.getNeighborhood().dong());
+			return new WalkPartnerResult(partnerId, nickname, profile.getId(), null, null, dong);
 		}
-		return new WalkPartnerResult(partnerId, nickname, profile.getId(), dog.name(), dog.profileImageUrl(),
-				profile.getNeighborhood().dong());
+		return new WalkPartnerResult(partnerId, nickname, profile.getId(), dog.name(), dog.profileImageUrl(), dong);
 	}
 }

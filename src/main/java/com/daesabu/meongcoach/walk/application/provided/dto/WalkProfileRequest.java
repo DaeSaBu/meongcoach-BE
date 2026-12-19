@@ -6,7 +6,6 @@ import com.daesabu.meongcoach.walk.domain.WalkProfile;
 import com.daesabu.meongcoach.walk.domain.WalkProfileCommand;
 import com.daesabu.meongcoach.walk.domain.WalkTimeSlot;
 import com.daesabu.meongcoach.walk.domain.WalkWant;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -23,7 +22,6 @@ public record WalkProfileRequest(
 		@NotBlank String want,
 		@NotNull Boolean mentor,
 		List<String> timeSlots,
-		@NotNull @Valid WalkNeighborhoodRequest neighborhood,
 		@NotNull Boolean safetyAgreed
 ) {
 
@@ -32,6 +30,6 @@ public record WalkProfileRequest(
 				.map(WalkTimeSlot::from)
 				.collect(Collectors.toSet());
 		return new WalkProfileCommand(intro, MeetReaction.from(meetReaction), FightHistory.from(fightHistory),
-				vaccinated, WalkWant.from(want), mentor, slots, neighborhood.toNeighborhood(), safetyAgreed);
+				vaccinated, WalkWant.from(want), mentor, slots, safetyAgreed);
 	}
 }

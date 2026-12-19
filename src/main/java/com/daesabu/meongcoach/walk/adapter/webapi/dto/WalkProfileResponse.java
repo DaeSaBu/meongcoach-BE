@@ -16,7 +16,7 @@ public record WalkProfileResponse(Long id, DogSummaryResponse dog, String intro,
 		WalkProfile profile = result.profile();
 		return new WalkProfileResponse(profile.getId(), DogSummaryResponse.from(result.dog()), profile.getIntro(),
 				profile.getMeetReaction(), profile.getFightHistory(), profile.isVaccinated(), profile.getWant(),
-				profile.isMentor(), sorted(profile), NeighborhoodResponse.from(profile.getNeighborhood()));
+				profile.isMentor(), sorted(profile), NeighborhoodResponse.from(result.neighborhood()));
 	}
 
 	static List<WalkTimeSlot> sorted(WalkProfile profile) {
