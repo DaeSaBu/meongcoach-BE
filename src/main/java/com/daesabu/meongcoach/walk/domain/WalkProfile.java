@@ -109,6 +109,10 @@ public class WalkProfile extends BaseEntity {
 		this.deletedAt = LocalDateTime.now();
 	}
 
+	public boolean isDeleted() {
+		return deletedAt != null;
+	}
+
 	public boolean isOwnedBy(Long userId) {
 		return this.userId.equals(userId);
 	}
