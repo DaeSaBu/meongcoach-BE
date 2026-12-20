@@ -2,7 +2,7 @@
 
 report 모듈은 회원이 특정 대상에 사유를 붙여 남긴 신고를 저장하고 개발자 Slack 채널로 알립니다.
 API는 두지 않습니다. 신고를 받는 모듈이 자기 경로에 API를 두고 `ReportRegister`를 호출합니다.
-현재 호출하는 모듈은 community(게시글·댓글)와 walk(산책 친구 프로필, `WALK_PROFILE`)입니다.
+현재 호출하는 모듈은 community(게시글, 댓글)와 walk(산책 친구 프로필, `WALK_PROFILE`)입니다.
 
 ```mermaid
 flowchart LR

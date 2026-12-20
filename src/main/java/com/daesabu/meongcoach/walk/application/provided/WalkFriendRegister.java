@@ -4,7 +4,7 @@ import com.daesabu.meongcoach.report.application.provided.dto.ReportRegisterRequ
 import jakarta.validation.Valid;
 
 /**
- * 산책 친구 관심·신고 능력.
+ * 산책 친구 관심, 신고 능력.
  */
 public interface WalkFriendRegister {
 

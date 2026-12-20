@@ -92,10 +92,10 @@ class WalkProfileControllerTest {
 				fieldWithPath("id").description("산책 친구 프로필 ID"),
 				fieldWithPath("dog").description("프로필을 만든 강아지(만들 때 선택된 강아지)"),
 				fieldWithPath("intro").description("한 줄 소개. 없으면 빈 문자열"),
-				fieldWithPath("meetReaction").description("다른 강아지를 만나면. FRIENDLY·INDIFFERENT·NERVOUS·REACTIVE"),
-				fieldWithPath("fightHistory").description("다툰 적. NONE·SCUFFLE"),
+				fieldWithPath("meetReaction").description("다른 강아지를 만나면. FRIENDLY, INDIFFERENT, NERVOUS, REACTIVE"),
+				fieldWithPath("fightHistory").description("다툰 적. NONE, SCUFFLE"),
 				fieldWithPath("vaccinated").description("기본 예방접종 완료 여부"),
-				fieldWithPath("want").description("찾는 친구. LEARN·PRACTICE·BOTH"),
+				fieldWithPath("want").description("찾는 친구. LEARN, PRACTICE, BOTH"),
 				fieldWithPath("mentor").description("산책 선배로 도와줄지"),
 				fieldWithPath("timeSlots").description("산책 시간대. 빈 배열이면 모든 시간"),
 				fieldWithPath("neighborhood").description("인증한 동네")));
@@ -144,15 +144,15 @@ class WalkProfileControllerTest {
 								fieldWithPath("intro").type(JsonFieldType.STRING).optional()
 										.description("한 줄 소개. 60자 이내, 생략하거나 빈 문자열 가능"),
 								fieldWithPath("meetReaction").description(
-										"필수. 다른 강아지를 만나면. FRIENDLY(반갑게 다가가요)·INDIFFERENT(관심이 없어요)·"
-												+ "NERVOUS(긴장하거나 피해요)·REACTIVE(짖거나 달려들어요)"),
+										"필수. 다른 강아지를 만나면. FRIENDLY(반갑게 다가가요), INDIFFERENT(관심이 없어요), "
+												+ "NERVOUS(긴장하거나 피해요), REACTIVE(짖거나 달려들어요)"),
 								fieldWithPath("fightHistory").description(
-										"필수. 다툰 적. NONE(없어요)·SCUFFLE(물지는 않았지만 있어요)·BITE(문 적이 있어요). BITE면 만들 수 없음"),
+										"필수. 다툰 적. NONE(없어요), SCUFFLE(물지는 않았지만 있어요), BITE(문 적이 있어요). BITE면 만들 수 없음"),
 								fieldWithPath("vaccinated").description("필수. 기본 예방접종 완료. false면 만들 수 없음"),
-								fieldWithPath("want").description("필수. 찾는 친구. LEARN(배울 친구)·PRACTICE(같이 연습할 친구)·BOTH"),
+								fieldWithPath("want").description("필수. 찾는 친구. LEARN(배울 친구), PRACTICE(같이 연습할 친구), BOTH"),
 								fieldWithPath("mentor").description("필수. 산책 선배로 도와줄지"),
 								fieldWithPath("timeSlots").type(JsonFieldType.ARRAY).optional().description(
-										"산책 시간대. WEEKDAY_MORNING·WEEKDAY_EVENING·WEEKEND_MORNING·WEEKEND_AFTERNOON. 비우면 모든 시간"),
+										"산책 시간대. WEEKDAY_MORNING, WEEKDAY_EVENING, WEEKEND_MORNING, WEEKEND_AFTERNOON. 비우면 모든 시간"),
 								fieldWithPath("safetyAgreed").description("필수. 안전 약속 4개 동의. false면 만들 수 없음")),
 						responseFields(profileFields())));
 	}

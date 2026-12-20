@@ -97,7 +97,7 @@ class WalkFriendControllerTest {
 				.andDo(document("walk/friend-list",
 						queryParameters(
 								parameterWithName("filter").optional().description(
-										"ALL(전체, 기본값)·LEARN(배울 친구)·PRACTICE(같이 연습할 친구)·SAME_BREED(같은 견종)·LIKED(관심)"),
+										"ALL(전체, 기본값), LEARN(배울 친구), PRACTICE(같이 연습할 친구), SAME_BREED(같은 견종), LIKED(관심)"),
 								parameterWithName("page").optional().description("0부터 시작하는 페이지 번호. 기본값 0"),
 								parameterWithName("size").optional().description("페이지 크기. 1~50, 기본값 20")),
 						responseFields(listFields())));
@@ -138,7 +138,7 @@ class WalkFriendControllerTest {
 
 		List<FieldDescriptor> fields = new ArrayList<>(cardFields(""));
 		fields.add(fieldWithPath("intro").description("한 줄 소개. 없으면 빈 문자열"));
-		fields.add(fieldWithPath("meetReaction").description("다른 강아지를 만나면. FRIENDLY·INDIFFERENT·NERVOUS·REACTIVE"));
+		fields.add(fieldWithPath("meetReaction").description("다른 강아지를 만나면. FRIENDLY, INDIFFERENT, NERVOUS, REACTIVE"));
 		fields.add(fieldWithPath("ownerUserId").description("보호자 회원 ID. 커뮤니티 차단 API에 쓴다"));
 		fields.add(fieldWithPath("ownerJoinedAt").description("보호자 가입 시각"));
 		fields.add(fieldWithPath("neighborhoodVerifiedCount").description("보호자가 지금 동네에서 인증한 횟수(동네 인증 N회)"));
@@ -201,8 +201,8 @@ class WalkFriendControllerTest {
 				.andDo(document("walk/friend-report",
 						pathParameters(parameterWithName("profileId").description("신고할 산책 친구 프로필 ID")),
 						requestFields(
-								fieldWithPath("reason").description("필수 입력. 신고 사유. SPAM(스팸·광고), ABUSE(욕설·비방·혐오), "
-										+ "SEXUAL(음란·선정), ANIMAL_CRUELTY(동물 학대), PRIVACY(개인정보 노출), "
+								fieldWithPath("reason").description("필수 입력. 신고 사유. SPAM(스팸, 광고), ABUSE(욕설, 비방, 혐오), "
+										+ "SEXUAL(음란, 선정), ANIMAL_CRUELTY(동물 학대), PRIVACY(개인정보 노출), "
 										+ "MISINFORMATION(잘못된 정보), OTHER(기타)"),
 								fieldWithPath("detail").optional().description("선택 입력. 신고 상세 내용. 500자 이내"))));
 

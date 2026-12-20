@@ -1517,8 +1517,8 @@ operation::support/chat-media-error[snippets='http-response,response-fields']
 == 산책 (Walk)
 
 산책 탭의 산책 친구 프로필, 친구 찾기, 1:1 산책 채팅 API입니다. 모두 로그인이 필요합니다.
-동네는 현재 위치로 인증합니다. 서버는 좌표를 받지 않고, 앱이 기기에서 역지오코딩한 시도·시군구·동 이름만 받습니다.
-같은 시도·시군구에서 인증한 프로필만 친구 후보입니다. 인증이 만료된 프로필은 추천 목록에서만 빠지고 상세·관심·신고는 됩니다. 내가 차단했거나 나를 차단한 회원은 목록과 상세에 나오지 않습니다.
+동네는 현재 위치로 인증합니다. 서버는 좌표를 받지 않고, 앱이 기기에서 역지오코딩한 시도, 시군구, 동 이름만 받습니다.
+같은 시도, 시군구에서 인증한 프로필만 친구 후보입니다. 인증이 만료된 프로필은 추천 목록에서만 빠지고 상세, 관심, 신고는 됩니다. 내가 차단했거나 나를 차단한 회원은 목록과 상세에 나오지 않습니다.
 동작 원리는 저장소의 `docs/walk.md`를 봅니다.
 
 === 동네 인증
@@ -1526,7 +1526,7 @@ operation::support/chat-media-error[snippets='http-response,response-fields']
 link:{swagger-ui}#/Walk/walk-neighborhood-verify[▶ Swagger에서 Try it out,window=swagger]
 
 현재 위치의 동네로 인증합니다. 인증 시각은 서버 시각이고 30일 동안 유효합니다.
-같은 시도·시군구·동에서 다시 인증하면 `verifiedCount`가 1 늘고, 다른 동네에서 인증하면 동네가 바뀌고 1로 돌아갑니다.
+같은 시도, 시군구, 동에서 다시 인증하면 `verifiedCount`가 1 늘고, 다른 동네에서 인증하면 동네가 바뀌고 1로 돌아갑니다.
 동네 이름이 비었거나 30자를 넘으면 400입니다.
 
 operation::walk/neighborhood-verify[snippets='http-request,request-fields,http-response,response-fields']
@@ -1535,7 +1535,7 @@ operation::walk/neighborhood-verify[snippets='http-request,request-fields,http-r
 
 link:{swagger-ui}#/Walk/walk-neighborhood-me[▶ Swagger에서 Try it out,window=swagger]
 
-만료된 인증도 `expired=true`로 돌려줍니다. 앱은 이때 "동네 인증이 만료됐어요 · 다시 인증하기"를 보여 줍니다. 인증한 적이 없으면 404(`WALK_NEIGHBORHOOD_NOT_FOUND`)입니다.
+만료된 인증도 `expired=true`로 돌려줍니다. 앱은 이때 "동네 인증이 만료됐어요, 다시 인증하기"를 보여 줍니다. 인증한 적이 없으면 404(`WALK_NEIGHBORHOOD_NOT_FOUND`)입니다.
 
 operation::walk/neighborhood-me[snippets='http-request,http-response,response-fields']
 
@@ -1551,7 +1551,7 @@ operation::walk/profile-me[snippets='http-request,http-response,response-fields'
 
 operation::walk/profile-me-error[snippets='http-response,response-fields']
 
-=== 산책 친구 프로필 만들기·수정
+=== 산책 친구 프로필 만들기, 수정
 
 link:{swagger-ui}#/Walk/walk-profile-register[▶ Swagger에서 Try it out,window=swagger]
 
@@ -1564,7 +1564,7 @@ operation::walk/profile-register[snippets='http-request,request-fields,http-resp
 |===
 |상황 |상태 |에러 코드
 
-|선택된 강아지 없음, 맹견 견종(도사견·아메리칸 핏불테리어·아메리칸 스태퍼드셔 테리어·스태퍼드셔 불테리어·로트와일러와 그 잡종), `fightHistory` BITE, `vaccinated` false, `safetyAgreed` false |422 |`WALK_PROFILE_NOT_ELIGIBLE`
+|선택된 강아지 없음, 맹견 견종(도사견, 아메리칸 핏불테리어, 아메리칸 스태퍼드셔 테리어, 스태퍼드셔 불테리어, 로트와일러와 그 잡종), `fightHistory` BITE, `vaccinated` false, `safetyAgreed` false |422 |`WALK_PROFILE_NOT_ELIGIBLE`
 |동네 인증이 없거나 만료됨 |422 |`WALK_NEIGHBORHOOD_NOT_VERIFIED`
 |없는 선택지 코드, 60자를 넘는 소개 |400 |`WALK_PROFILE_INVALID`
 |필수 값 누락 |400 |`BAD_REQUEST`
@@ -1619,14 +1619,14 @@ operation::walk/friend-unlike[snippets='http-request,path-parameters,http-respon
 
 link:{swagger-ui}#/Walk/walk-friend-report[▶ Swagger에서 Try it out,window=swagger]
 
-사유 코드와 형식은 게시글·댓글 신고와 같습니다. 볼 수 없는 친구면 404(`WALK_FRIEND_NOT_FOUND`), 이미 신고했으면 409(`REPORT_ALREADY_REGISTERED`)입니다.
+사유 코드와 형식은 게시글, 댓글 신고와 같습니다. 볼 수 없는 친구면 404(`WALK_FRIEND_NOT_FOUND`), 이미 신고했으면 409(`REPORT_ALREADY_REGISTERED`)입니다.
 
 operation::walk/friend-report[snippets='http-request,path-parameters,request-fields,http-response']
 
 === 산책 채팅
 
 회원 두 명의 1:1 텍스트 채팅입니다. 전송은 REST, 수신은 채팅방이 켜져 있을 때 상담 채팅과 같은 주기의 조회입니다.
-대화 참여자가 아니면 상담원(ADMIN·EXPERT)도 403(`WALK_CHAT_ACCESS_DENIED`)입니다.
+대화 참여자가 아니면 상담원(ADMIN, EXPERT)도 403(`WALK_CHAT_ACCESS_DENIED`)입니다.
 차단 관계가 생긴 뒤에도 조회는 되고 전송만 403(`WALK_CHAT_BLOCKED`)입니다.
 메시지가 저장되면 커밋 뒤 상대에게 "{닉네임}님의 산책 메시지" 푸시를 한 번 보냅니다. 알림 종류는 `WALK_CHAT`, 딥링크는 `meongcoach://walk-chat/{conversationId}`입니다.
 

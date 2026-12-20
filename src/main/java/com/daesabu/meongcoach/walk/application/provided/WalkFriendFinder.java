@@ -9,7 +9,7 @@ import com.daesabu.meongcoach.walk.application.provided.dto.WalkFriendPageResult
 public interface WalkFriendFinder {
 
 	/**
-	 * 회원과 같은 시도·시군구의 산책 친구를 필터에 맞춰 추천 순서로 한 페이지 반환한다. 차단한·차단당한 회원과 탈퇴 회원은 뺀다.
+	 * 회원과 같은 시도, 시군구의 산책 친구를 필터에 맞춰 추천 순서로 한 페이지 반환한다. 차단한, 차단당한 회원과 탈퇴 회원은 뺀다.
 	 * 회원의 프로필이 없으면 {@code WalkProfileNotFoundException}, 필터가 잘못됐으면 {@code InvalidWalkFriendFilterException}을 던진다.
 	 */
 	WalkFriendPageResult findFriends(Long userId, String filter, int page, int size);

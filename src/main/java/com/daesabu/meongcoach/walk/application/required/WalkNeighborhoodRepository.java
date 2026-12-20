@@ -23,7 +23,7 @@ public interface WalkNeighborhoodRepository extends JpaRepository<WalkNeighborho
 	List<WalkNeighborhood> findByUserIdIn(Collection<Long> userIds);
 
 	/**
-	 * 같은 시도·시군구에서 인증한 동네 인증을 조회한다. 만료 여부는 보지 않는다.
+	 * 같은 시도, 시군구에서 인증한 동네 인증을 조회한다. 만료 여부는 보지 않는다.
 	 */
 	@Query("""
 			select n from WalkNeighborhood n
