@@ -2,6 +2,7 @@ package com.daesabu.meongcoach.dog.application.provided;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.daesabu.meongcoach.dog.application.provided.dto.DogProfileResult;
 import com.daesabu.meongcoach.dog.application.required.DogRepository;
@@ -10,10 +11,14 @@ import com.daesabu.meongcoach.dog.domain.DogRegisterCommand;
 import com.daesabu.meongcoach.dog.domain.exception.DogNotFoundException;
 import com.daesabu.meongcoach.dog.domain.shared.Breed;
 import com.daesabu.meongcoach.dog.domain.shared.DogSex;
+import com.daesabu.meongcoach.dog.domain.shared.Personality;
 import com.daesabu.meongcoach.dog.domain.shared.RegisteredBreed;
 import com.daesabu.meongcoach.support.ApplicationTest;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -160,6 +165,49 @@ class DogProfileFinderTest {
 		Dog result = finder.findDogOrSelected(42L, null);
 
 		assertThat(result.getId()).isEqualTo(selected.getId());
+	}
+
+	@Test
+	void 선택된_강아지의_공개_프로필을_ID와_몸무게_성격까지_반환한다() {
+		dogRepository.save(newDog(42L, "보리"));
+		Dog selected = newDog(42L, "초코");
+		selected.select();
+		selected.changePersonalities(Set.of(Personality.CALM, Personality.FRIENDLY));
+		dogRepository.save(selected);
+
+		Optional<PublicDogProfileResult> result = finder.findSelectedPublicDogProfile(42L);
+
+		assertThat(result).hasValueSatisfying(dog -> {
+			assertThat(dog.id()).isEqualTo(selected.getId());
+			assertThat(dog.userId()).isEqualTo(42L);
+			assertThat(dog.name()).isEqualTo("초코");
+			assertThat(dog.weightKg()).isEqualByComparingTo("4.50");
+			assertThat(dog.personalities()).containsExactlyInAnyOrder(Personality.CALM, Personality.FRIENDLY);
+		});
+	}
+
+	@Test
+	void 선택된_강아지가_없으면_공개_프로필은_빈_값이다() {
+		dogRepository.save(newDog(42L, "보리"));
+
+		assertThat(finder.findSelectedPublicDogProfile(42L)).isEmpty();
+	}
+
+	@Test
+	void 강아지_ID_목록으로_공개_프로필을_한_번에_조회한다() {
+		Dog bori = dogRepository.save(newDog(42L, "보리"));
+		Dog choco = dogRepository.save(newDog(99L, "초코"));
+		dogRepository.save(newDog(77L, "콩이"));
+
+		List<PublicDogProfileResult> result = finder.findPublicDogProfiles(List.of(bori.getId(), choco.getId()));
+
+		assertThat(result).extracting(PublicDogProfileResult::id, PublicDogProfileResult::userId)
+				.containsExactlyInAnyOrder(tuple(bori.getId(), 42L), tuple(choco.getId(), 99L));
+	}
+
+	@Test
+	void 빈_강아지_ID_목록이면_빈_목록을_반환한다() {
+		assertThat(finder.findPublicDogProfiles(List.of())).isEmpty();
 	}
 
 	private Dog newDog(Long userId, String name) {

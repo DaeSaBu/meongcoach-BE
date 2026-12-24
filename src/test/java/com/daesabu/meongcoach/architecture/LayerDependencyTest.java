@@ -42,4 +42,18 @@ class LayerDependencyTest {
 				.should().dependOnClassesThat().resideInAPackage("com.daesabu.meongcoach.support..")
 				.check(CLASSES);
 	}
+
+	@Test
+	void 산책_모듈은_상담_모듈에_의존하지_않는다() {
+		noClasses().that().resideInAPackage("com.daesabu.meongcoach.walk..")
+				.should().dependOnClassesThat().resideInAPackage("com.daesabu.meongcoach.support..")
+				.check(CLASSES);
+	}
+
+	@Test
+	void 다른_모듈은_산책_모듈에_의존하지_않는다() {
+		noClasses().that().resideOutsideOfPackage("com.daesabu.meongcoach.walk..")
+				.should().dependOnClassesThat().resideInAPackage("com.daesabu.meongcoach.walk..")
+				.check(CLASSES);
+	}
 }

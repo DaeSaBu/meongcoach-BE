@@ -47,4 +47,15 @@ public class BlockQueryService implements BlockFinder {
 				.filter(userId -> !blockerIds.contains(userId))
 				.toList();
 	}
+
+	@Override
+	public Set<Long> findBlockRelatedUserIds(Long userId) {
+		return userBlockRepository.findBlockRelatedUserIds(userId);
+	}
+
+	@Override
+	public boolean isBlockedEitherWay(Long userId, Long targetUserId) {
+		return userBlockRepository.existsByBlockerIdAndBlockedId(userId, targetUserId)
+				|| userBlockRepository.existsByBlockerIdAndBlockedId(targetUserId, userId);
+	}
 }

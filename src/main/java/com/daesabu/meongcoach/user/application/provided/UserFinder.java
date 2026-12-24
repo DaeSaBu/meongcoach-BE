@@ -1,6 +1,7 @@
 package com.daesabu.meongcoach.user.application.provided;
 
 import com.daesabu.meongcoach.user.domain.User;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Set;
 
@@ -23,4 +24,9 @@ public interface UserFinder {
 	 * 회원 ID 목록 중 상태가 활성인 회원의 ID만 반환한다. 없는 회원과 탈퇴 회원은 결과에서 빠진다.
 	 */
 	Set<Long> findActiveUserIds(Collection<Long> userIds);
+
+	/**
+	 * 회원의 가입 시각을 반환한다. 없는 회원이면 {@code UserNotFoundException}을 던진다.
+	 */
+	LocalDateTime findJoinedAt(Long userId);
 }

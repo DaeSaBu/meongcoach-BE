@@ -54,6 +54,51 @@ class FlywaySchemaValidationTest {
 	}
 
 	@Test
+	void 산책_프로필의_동네를_회원별_동네_인증으로_옮긴다() throws Exception {
+		try (Connection connection = dataSource.getConnection()) {
+			connection.setAutoCommit(false);
+			try (var statement = connection.createStatement()) {
+				statement.execute("CREATE SCHEMA walk_neighborhood_test");
+				statement.execute("SET LOCAL search_path TO walk_neighborhood_test");
+				ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V78__create_walk_tables.sql"));
+				statement.execute("""
+						INSERT INTO walk_profiles (user_id, dog_id, intro, meet_reaction, fight_history, vaccinated, want,
+						mentor, sido, sigungu, dong, safety_agreed_at, deleted_at, created_at, updated_at) VALUES
+						(1, 10, '', 'FRIENDLY', 'NONE', TRUE, 'BOTH', FALSE, '서울특별시', '마포구', '합정동',
+						 '2026-10-01', '2026-10-05', '2026-10-01', '2026-10-05'),
+						(1, 10, '', 'FRIENDLY', 'NONE', TRUE, 'BOTH', FALSE, '서울특별시', '마포구', '망원동',
+						 '2026-10-06', NULL, '2026-10-06', '2026-12-01'),
+						(2, 20, '', 'FRIENDLY', 'NONE', TRUE, 'BOTH', FALSE, '서울특별시', '송파구', '잠실동',
+						 '2026-09-01', '2026-09-03', '2026-09-01', '2026-09-03')
+						""");
+				ScriptUtils.executeSqlScript(connection,
+						new ClassPathResource("db/migration/V80__move_walk_neighborhoods.sql"));
+				try (var rows = statement.executeQuery(
+						"SELECT user_id, dong, verified_at, verified_count FROM walk_neighborhoods ORDER BY user_id")) {
+					assertThat(rows.next()).isTrue();
+					assertThat(rows.getLong(1)).isEqualTo(1);
+					assertThat(rows.getString(2)).isEqualTo("망원동");
+					assertThat(rows.getTimestamp(3).toLocalDateTime()).isEqualTo("2026-12-01T00:00:00");
+					assertThat(rows.getInt(4)).isEqualTo(1);
+					assertThat(rows.next()).isTrue();
+					assertThat(rows.getString(2)).isEqualTo("잠실동");
+					assertThat(rows.next()).isFalse();
+				}
+				try (var columns = statement.executeQuery("""
+						SELECT count(*) FROM information_schema.columns
+						WHERE table_schema = 'walk_neighborhood_test' AND table_name = 'walk_profiles'
+						AND column_name IN ('sido', 'sigungu', 'dong')
+						""")) {
+					assertThat(columns.next()).isTrue();
+					assertThat(columns.getInt(1)).isZero();
+				}
+			} finally {
+				connection.rollback();
+			}
+		}
+	}
+
+	@Test
 	void 활동시각_분리는_기존_정렬시각을_보존한다() throws Exception {
 		try (Connection connection = dataSource.getConnection()) {
 			connection.setAutoCommit(false);

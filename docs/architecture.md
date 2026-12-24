@@ -23,6 +23,7 @@ com.daesabu.meongcoach
 ├── graduation   ← 토픽 수료(실습 인증) 제출·조회. 수료 사실의 유일한 출처
 ├── home         ← 홈 화면 조합. 「바로 훈련해볼까요?」 토픽 추천 (training 조합)
 ├── support      ← 자체 상담·채널톡 회원 식별. notification의 공개 발송 API를 호출
+├── walk         ← 산책 탭 프로필, 친구 찾기, 1:1 산책 채팅. dog, user, community(차단), report, notification을 호출
 ├── notification ← 푸시 알림 FID·시각별 수신 설정·FCM 발송
 ├── alert        ← 개발자 모니터링용 Slack 알림. 각 모듈이 Alerter로 호출
 ├── report       ← 신고 저장. 각 모듈이 ReportRegister로 호출하고, 접수되면 alert로 알림

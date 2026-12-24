@@ -41,7 +41,8 @@ class NotificationEventSettingTest {
 						tuple(NotificationEventType.OPERATOR_MESSAGE, true),
 						tuple(NotificationEventType.COMMENT, false),
 						tuple(NotificationEventType.LIKE, true),
-						tuple(NotificationEventType.SUPPORT_REPLY, true));
+						tuple(NotificationEventType.SUPPORT_REPLY, true),
+						tuple(NotificationEventType.WALK_CHAT, true));
 	}
 
 	@Test

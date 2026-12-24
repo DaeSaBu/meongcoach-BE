@@ -61,4 +61,14 @@ public interface DogProfileFinder {
 	 * 지정한 강아지가 없거나 본인 소유가 아니면, 또는 선택된 강아지가 없으면 {@code DogNotFoundException}을 던진다.
 	 */
 	DogProfileResult findDogProfileOrSelected(Long userId, Long dogId);
+
+	/**
+	 * 사용자가 선택한 강아지의 ID, 소유 회원 ID, 공개 정보, 몸무게, 성격을 조회한다. 선택된 강아지가 없으면 빈 값을 반환한다.
+	 */
+	Optional<PublicDogProfileResult> findSelectedPublicDogProfile(Long userId);
+
+	/**
+	 * 강아지 ID 목록에 해당하는 강아지의 ID, 소유 회원 ID, 공개 정보, 몸무게, 성격을 반환한다. 삭제된 강아지는 결과에서 빠진다.
+	 */
+	List<PublicDogProfileResult> findPublicDogProfiles(Collection<Long> dogIds);
 }
